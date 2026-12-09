@@ -23,6 +23,9 @@ allowBuilds:
 minimumReleaseAge: 1440
 
 overrides:
+  "ws@<8.23.0": "^8.23.0"
+  "cross-spawn@<7.1.1": "^7.1.1"
+  "unzipper@<0.12.4": "^0.12.4"
   "minimatch@>=11.0.6 <11.0.10": "^11.0.10"
   '@types/node': ^24.13.3
   "@graphql-tools/utils@>=10.10.1 <12.0.2": ^12.0.2
