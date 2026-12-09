@@ -57,7 +57,7 @@
   },
   "dependencies": {
     "commander": "^15.1.0",
-    "js-yaml": "^5.5.0",
+    "js-yaml": "^5.5.1",
     "picocolors": "^1.1.1",
     "prompts": "^2.4.2",
     "semver": "^7.8.6",
@@ -82,8 +82,8 @@
   "devDependencies": {
     "@heryjs/core": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "@nestjs/common": "^12.6.2",
-    "@nestjs/core": "^12.6.2",
+    "@nestjs/common": "^12.6.3",
+    "@nestjs/core": "^12.6.3",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@types/prompts": "^2.4.9",

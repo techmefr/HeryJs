@@ -12,12 +12,12 @@
   },
   "dependencies": {
     "@astrojs/starlight": "^0.42.11",
-    "@fontsource-variable/familjen-grotesk": "^5.3.0",
-    "@fontsource-variable/jetbrains-mono": "^5.3.0",
-    "astro": "^7.4.13",
-    "js-yaml": "^5.5.0",
-    "lucide-static": "^1.81.0",
-    "sharp": "^0.35.5"
+    "@fontsource-variable/familjen-grotesk": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "astro": "^7.4.14",
+    "js-yaml": "^5.5.1",
+    "lucide-static": "^1.89.0",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@astrojs/mdx": "^8.1.6"

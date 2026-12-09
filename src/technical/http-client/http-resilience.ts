@@ -302,16 +302,19 @@ export class HttpResilience {
   }
 
   private settingsFor(host: string): HttpResilienceSettings {
-    const { enabled, healthCheck, hosts, ...shared } = this.config;
-
-    void enabled;
-    void healthCheck;
-
-    return {
+    const { hosts, ...shared } = this.config;
+    const settings = {
       ...DEFAULT_HTTP_RESILIENCE,
       ...shared,
       ...hosts?.[host],
       ...this.overrides.get(host),
+    };
+
+    return {
+      failureThreshold: settings.failureThreshold,
+      openMs: settings.openMs,
+      halfOpenProbes: settings.halfOpenProbes,
+      maxConcurrent: settings.maxConcurrent,
     };
   }
 }

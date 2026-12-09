@@ -1293,6 +1293,7 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
       'd8a06a3cdec1402c9b106fb94db1af58474305170167adde8cd0c3bde1b825d3',
     ],
     'src/technical/http-client/http-resilience.ts': [
+      '2e8e192e7207153b9bac47674cb1b7da80963bc71f331c47d61a6892d727976d',
       'dc15715722dc82cb3c3767d3588f4c6900062e1e07624c7a0f7ed78000c263ef',
     ],
     'src/technical/http/batch-execution.spec.ts': [

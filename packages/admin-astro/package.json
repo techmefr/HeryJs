@@ -50,9 +50,9 @@
     "heryjs": "workspace:*"
   },
   "devDependencies": {
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "heryjs": "workspace:*",
-    "lucide": "^1.81.0",
+    "lucide": "^1.89.0",
     "typescript": "^6.0.3"
   },
   "peerDependenciesMeta": {
