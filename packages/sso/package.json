@@ -69,7 +69,7 @@
   },
   "devDependencies": {
     "@heryjs/core": "workspace:*",
-    "@nestjs/common": "^12.3.2",
+    "@nestjs/common": "^12.6.2",
     "@node-saml/node-saml": "^5.2.0",
     "@xmldom/xmldom": "^0.9.12",
     "heryjs": "workspace:*",

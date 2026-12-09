@@ -64,9 +64,9 @@
   },
   "devDependencies": {
     "@heryjs/core": "workspace:*",
-    "@nestjs/common": "^12.3.2",
-    "@nestjs/platform-socket.io": "^12.3.2",
-    "@nestjs/websockets": "^12.3.2",
+    "@nestjs/common": "^12.6.2",
+    "@nestjs/platform-socket.io": "^12.6.2",
+    "@nestjs/websockets": "^12.6.2",
     "heryjs": "workspace:*",
     "picocolors": "^1.1.1",
     "socket.io": "^4.8.4",
