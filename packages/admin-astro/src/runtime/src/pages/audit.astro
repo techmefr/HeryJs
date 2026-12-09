@@ -11,7 +11,9 @@ import Shell from '../layouts/Shell.astro';
 
   <h2>Chain</h2>
   <div class="card prune-row" id="chain">
-    <button type="button" class="primary" id="verify">Verify chain</button>
+    <button type="button" class="primary" id="verify">
+      Verify chain
+    </button>
     <span class="mono" id="verdict"></span>
   </div>
 
@@ -22,14 +24,24 @@ import Shell from '../layouts/Shell.astro';
     <input name="model" placeholder="Model" aria-label="Model" />
     <input name="operation" placeholder="Operation" aria-label="Operation" />
     <input name="userId" placeholder="User id" aria-label="User id" />
-    <button type="submit" class="primary">Filter</button>
-    <button type="button" id="export-csv">Export CSV</button>
-    <button type="button" id="export-jsonl">Export JSON lines</button>
+    <button type="submit" class="primary">
+      Filter
+    </button>
+    <button type="button" id="export-csv">
+      Export CSV
+    </button>
+    <button type="button" id="export-jsonl">
+      Export JSON lines
+    </button>
   </form>
   <div class="output" id="entries"></div>
   <div class="card prune-row">
-    <button type="button" id="prev">Previous</button>
-    <button type="button" id="next">Next</button>
+    <button type="button" id="prev">
+      Previous
+    </button>
+    <button type="button" id="next">
+      Next
+    </button>
     <span class="mono" id="window"></span>
   </div>
 
@@ -58,8 +70,12 @@ import Shell from '../layouts/Shell.astro';
       placeholder="Storage driver (local, s3)"
       aria-label="Storage driver"
     />
-    <label><input name="backfill" type="checkbox" /> Include history</label>
-    <button type="submit" class="primary">Add sink</button>
+    <label>
+      <input name="backfill" type="checkbox" /> Include history
+    </label>
+    <button type="submit" class="primary">
+      Add sink
+    </button>
     <span class="mono" id="sink-error"></span>
   </form>
 </Shell>

@@ -16,65 +16,63 @@ const { title, bare = false } = Astro.props;
     <title>{title} — HeryJs admin</title>
   </head>
   <body>
-    {
-      bare ? (
-        <div class="centered">
-          <slot />
-        </div>
-      ) : (
-        <div class="shell">
-          <aside class="side">
-            <a class="brand" href="/">
-              <span class="mark" id="brand-mark" />
-              <span>
-                <strong>HeryJs</strong>
-                <span>Admin</span>
-              </span>
-            </a>
+    {bare ? (
+      <div class="centered">
+        <slot />
+      </div>
+    ) : (
+      <div class="shell">
+        <aside class="side">
+          <a class="brand" href="/">
+            <span class="mark" id="brand-mark" />
+            <span>
+              <strong>HeryJs</strong>
+              <span>Admin</span>
+            </span>
+          </a>
 
-            <nav class="group">
-              <h2>General</h2>
-              <a class="item" href="/" id="overview-link" />
-              <a class="item" href="/pipeline" id="pipeline-link" />
-              <a class="item" href="/devtools" id="devtools-link" />
-              <a class="item" href="/http-circuits" id="circuits-link" />
-              <a class="item" href="/prune" id="prune-link" />
-              <a class="item" href="/storage" id="storage-link" hidden />
-              <a class="item" href="/audit" id="audit-link" />
-              <a class="item" href="/job-flows" id="job-flows-link" />
-              <a class="item" href="/flags" id="flags-link" />
-              <a class="item" href="/privacy" id="privacy-link" />
-              <a class="item" href="/quotas" id="quotas-link" />
-              <a class="item" href="/backups" id="backups-link" />
-              <a class="item" href="/webhooks" id="webhooks-link" />
-            </nav>
+          <nav class="group">
+            <h2>General</h2>
+            <a class="item" href="/" id="overview-link" />
+            <a class="item" href="/pipeline" id="pipeline-link" />
+            <a class="item" href="/devtools" id="devtools-link" />
+            <a class="item" href="/http-circuits" id="circuits-link" />
+            <a class="item" href="/prune" id="prune-link" />
+            <a class="item" href="/storage" id="storage-link" hidden />
+            <a class="item" href="/audit" id="audit-link" />
+            <a class="item" href="/job-flows" id="job-flows-link" />
+            <a class="item" href="/flags" id="flags-link" />
+            <a class="item" href="/privacy" id="privacy-link" />
+            <a class="item" href="/quotas" id="quotas-link" />
+            <a class="item" href="/backups" id="backups-link" />
+            <a class="item" href="/webhooks" id="webhooks-link" />
+          </nav>
 
-            <nav class="group scrolls" id="sections" aria-label="Sections" />
+          <nav class="group scrolls" id="sections" aria-label="Sections" />
 
-            <footer>
-              <code id="api-url" />
-              <button class="item" id="sign-out" type="button" />
-            </footer>
-          </aside>
+          <footer>
+            <code id="api-url" />
+            <button class="item" id="sign-out" type="button" />
+          </footer>
+        </aside>
 
-          <main>
-            <header class="top">
-              <span>HeryJs</span>
-              <span id="crumb-icon" />
-              <span class="crumb" id="crumb">
-                {title}
-              </span>
-              <span class="spacer" />
-              <span id="top-extra" />
-            </header>
+        <main>
+          <header class="top">
+            <span>HeryJs</span>
+            <span id="crumb-icon" />
+            <span class="crumb" id="crumb">
+              {title}
+            </span>
+            <span class="spacer" />
+            <span id="top-extra" />
+          </header>
 
-            <div class="page">
-              <slot />
-            </div>
-          </main>
-        </div>
-      )
-    }
+          <div class="page">
+            <slot />
+          </div>
+        </main>
+      </div>
+    )}
 
     <script>
       import { API_URL, groupedSections, sectionsOf } from '../lib/api';
