@@ -57,7 +57,7 @@ describe('what a module has to publish', () => {
   // the second driver landing inside mail, plus scim, the directory a tenant's
   // identity provider provisions members and teams through.
   it('found the modules to check', () => {
-    expect(MODULES).toHaveLength(30);
+    expect(MODULES).toHaveLength(32);
   });
 
   it.each(MODULES.map((module) => [module.name, module] as const))(
