@@ -64,9 +64,9 @@
     "heryjs": "workspace:*"
   },
   "devDependencies": {
-    "@elastic/elasticsearch": "^9.5.1",
+    "@elastic/elasticsearch": "^9.6.0",
     "@heryjs/core": "workspace:*",
-    "@nestjs/common": "^12.6.2",
+    "@nestjs/common": "^12.6.3",
     "heryjs": "workspace:*",
     "picocolors": "^1.1.1",
     "typescript": "^6.0.3"
