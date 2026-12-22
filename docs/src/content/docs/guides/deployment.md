@@ -102,6 +102,7 @@ migrations. It is an argument-free `GET`, so the [admin panel](../admin/)
 lists it without being told about it.
 
 The admin builds itself from `GET /introspect`, which is behind
-`DevOnlyGuard`: in production that route is refused, so a production admin
-needs a different source for its sections. Until that is settled, call
-`/deployment` directly with a session.
+`@AdminStudio()`: in production that route answers 404 unless
+`ADMIN_STUDIO_ENABLED=true`, and then only the callers `canUseAdminStudio`
+allows get through. See
+[Running the studio in production](../admin/#running-the-studio-in-production).

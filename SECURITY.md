@@ -37,4 +37,4 @@ corrected version of it looks like, not only which release fixes the generator.
 
 ## Supported versions
 
-Before 1.0, only the latest published version is supported.
+Only the latest published version is supported.

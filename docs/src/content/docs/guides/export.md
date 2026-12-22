@@ -88,7 +88,7 @@ pnpm hery install export-xlsx
 pnpm hery install export-pdf
 ```
 
-Both land in `src/modules/export` rather than a folder of their own — a driver may not live in a module of its own, because `.dependency-cruiser.cjs` forbids one module importing another and the driver has to reach the `ExportDriver` contract. Each ships a `@Global()` module binding its token; import it into `src/app.module.ts` and declare the format alongside `csv`.
+Both land in `src/modules/export` rather than a folder of their own — a driver may not live in a module of its own, because `.dependency-cruiser.cjs` forbids one module importing another and the driver has to reach the `ExportDriver` contract. Each ships a `@Global()` module binding its token, wired by `hery install` through `hery.config.ts`; declare the format alongside `csv`.
 
 `export-xlsx` pulls in `exceljs` and writes a single `Export` sheet. `export-pdf` pulls in `pdfkit` and lays rows out as a landscape table, **repeating the header on every page** — a table whose columns are named once is unreadable from page two on.
 

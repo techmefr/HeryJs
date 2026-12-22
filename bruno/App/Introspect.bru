@@ -1,0 +1,15 @@
+meta {
+  name: Introspect
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/introspect
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}

@@ -18,13 +18,13 @@ import { Card, CardGrid } from '@astrojs/starlight/components';
 
 ## What HeryJs is
 
-HeryJs is a set of conventions on top of NestJS, plus a CLI that generates a fully wired resource from a single declarative blueprint: module, DTO, presets, policy, record loader, service, controller, factory, view and test spec — ten files in one pass, all owned by you afterward.
+HeryJs is a set of conventions on top of NestJS, plus a CLI that generates a fully wired resource from a single declarative blueprint: module, DTO, presets, policy, record loader, service, controller, factory, view and test spec — eleven files in one pass, all owned by you afterward.
 
 ```bash
 pnpm dlx heryjs new my-app
 ```
 
-That writes a standalone project and the CLI it carries. Everything after it is `pnpm hery` from inside — see [the CLI](guides/cli/).
+That writes a standalone project that depends on the kernel and the CLI as packages. Everything after it is `pnpm hery` from inside — see [the CLI](guides/cli/).
 
 <CardGrid>
 	<Card title="Generate once" icon="rocket">

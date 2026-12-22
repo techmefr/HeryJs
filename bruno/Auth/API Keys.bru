@@ -1,0 +1,15 @@
+meta {
+  name: API Keys
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api-keys
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}

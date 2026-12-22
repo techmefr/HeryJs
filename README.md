@@ -8,7 +8,7 @@ Generate secured, multi-tenant resources from a blueprint. Then own every line.
 [Documentation](https://techmefr.github.io/HeryJs/) · [Getting started](#getting-started) · [What's included](#whats-included) · [Security](#security) · [Contributing](#contributing)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
-![Node >=22.12](https://img.shields.io/badge/node-%3E%3D22.12-339933.svg)
+![Node >=24.20](https://img.shields.io/badge/node-%3E%3D24.20-339933.svg)
 ![NestJS](https://img.shields.io/badge/built%20on-NestJS-E0234E.svg)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-RLS-4169E1.svg)
 
@@ -18,7 +18,7 @@ Generate secured, multi-tenant resources from a blueprint. Then own every line.
 
 NestJS gives you an excellent runtime and then stops at the plumbing. Auth, permissions, tenancy, jobs, real-time, audit, search: every project assembles them again, slightly differently, and the rules drift between the backend and the frontend.
 
-HeryJs is the missing layer — the way Nuxt sits on Vue, or Laravel gives PHP a home. A CLI scaffolds a project, generates fully wired resources into it, and installs the pieces most backends end up building by hand. Nothing re-syncs, nothing compiles a schema at request time. What you get is a plain, readable NestJS codebase from the first commit, and it is yours.
+HeryJs is the missing layer — the way Nuxt sits on Vue, or Laravel gives PHP a home. A CLI scaffolds a project, generates fully wired resources into it, and installs the pieces most backends end up building by hand. Nothing compiles a schema at request time. Your application and its generated resources are a plain, readable NestJS codebase, and they are yours; the kernel and the modules are packages you depend on.
 
 ```bash
 pnpm dlx heryjs new my-app
@@ -51,7 +51,7 @@ pnpm hery create:blueprint BlogPost
 pnpm hery generate blueprints/blog-post.yaml
 ```
 
-`heryjs new` scaffolds a standalone project: the kernel, the CLI and every module's package ready for `pnpm hery install`, none of HeryJs's own demo or docs. Only three modules come installed, because their install writes into kernel files: impersonation, two-factor and push. The CLI travels into the project, so every later command is `pnpm hery` from inside it. There is nothing global to install and nothing to keep in step with a release.
+`heryjs new` scaffolds a standalone project: your application code, depending on `@heryjs/core` (the kernel), `@heryjs/cli` and the modules the kernel needs, none of HeryJs's own demo or docs. Those modules are impersonation, two-factor and push; only impersonation is declared in `hery.config.ts`. `pnpm hery install <name>` adds any other. Every command after `new` is `pnpm hery` from inside the project.
 
 ## What a blueprint gives you
 
@@ -71,7 +71,7 @@ fields:
     source: body
 ```
 
-One `hery generate` later you have ten files in `functional/blog-post/` and a Prisma model, and the resource already comes with:
+One `hery generate` later you have eleven files (plus one for personal data, when there is some) in `functional/blog-post/` and a Prisma model, and the resource already comes with:
 
 | | |
 |---|---|
@@ -86,7 +86,7 @@ One `hery generate` later you have ten files in `functional/blog-post/` and a Pr
 
 ## What's included
 
-A kernel that is always there, and modules you install only when you need them (`pnpm hery module:list`, `pnpm hery install <name>`). A new project comes with impersonation, two-factor and push already installed, since the kernel depends on them. Every other module listed below is installed when you ask for it.
+A kernel that is always there, and modules you install only when you need them (`pnpm hery module:list`, `pnpm hery install <name>`). A new project already depends on impersonation, two-factor and push, since the kernel needs them. Every other module listed below is added when you ask for it.
 
 **In the kernel**
 

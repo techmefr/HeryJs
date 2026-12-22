@@ -1,0 +1,19 @@
+meta {
+  name: Health
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/health
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}
+
+docs {
+  Admin only.
+}

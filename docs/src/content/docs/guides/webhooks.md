@@ -80,7 +80,7 @@ The module adds `WebhookEndpoint` and `WebhookEvent` to `prisma/schema/`, so a f
 pnpm hery migrate --name add_webhooks
 ```
 
-Next steps after that are the usual ones: import `WebhooksModule` into `src/app.module.ts`, mint an endpoint as an admin, and hand its id and secret to whoever is sending you events.
+`hery install` declares the module in `hery.config.ts`. What is left is to mint an endpoint as an admin, and hand its id and secret to whoever is sending you events.
 
 ## Running an exposed action
 

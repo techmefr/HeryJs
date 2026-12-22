@@ -10,11 +10,11 @@ Open an issue with:
 - what you expected vs. what happened
 - the smallest blueprint or resource that reproduces it
 
-If it's a security issue affecting tenant isolation or capabilities, please don't open a public issue — email the maintainer instead so a fix can land before it's public.
+If it's a security issue affecting tenant isolation or capabilities, please don't open a public issue — report it privately as described in [SECURITY.md](SECURITY.md), so a fix can land before it's public.
 
 ## Proposing a feature
 
-Open an issue describing the use case before writing code. HeryJs deliberately doesn't try to cover everything (see the README's "What it deliberately does not do") — a short discussion up front saves a rewritten pull request later.
+Open an issue describing the use case before writing code. HeryJs deliberately doesn't try to cover everything (see the README's "Where it stops") — a short discussion up front saves a rewritten pull request later.
 
 ## Sending a pull request
 

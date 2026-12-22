@@ -44,10 +44,10 @@ Every audit row, on any model, also carries `userId` and `impersonatedBy`. A wri
 
 ## Installing
 
-The module patches four kernel files it does not own — the schema, the Better Auth plugin list, `AuthenticatedUser`, and the session provider — so a fresh install needs a migration:
+The module adds an `impersonatedBy` column to the kernel's `Session` model, so a fresh install needs a migration:
 
 ```bash
 pnpm hery migrate --name add_impersonation
 ```
 
-Next steps after that are the usual ones: import `ImpersonationModule` into `src/app.module.ts`, then promote a user to `admin` by hand.
+`hery install` declares the module in `hery.config.ts`. What is left is promoting a user to `admin` by hand.

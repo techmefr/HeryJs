@@ -33,7 +33,7 @@ fields:
 
 The extension itself is enabled once, by a kernel migration (`CREATE EXTENSION vector`). The compose file and CI use the `pgvector/pgvector` Postgres image for that reason: **an existing project has to switch its Postgres image** before it can migrate.
 
-Then import `EmbeddingsModule` into `src/app.module.ts`. A resource with a vector field refuses to boot without it.
+Install it with `pnpm hery install embeddings`, which declares it in `hery.config.ts`. A resource with a vector field refuses to boot without it.
 
 ## Writing
 
