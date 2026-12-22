@@ -41,6 +41,9 @@ importers:
       '@heryjs/billing':
         specifier: workspace:*
         version: link:packages/billing
+      '@heryjs/cli':
+        specifier: workspace:*
+        version: link:packages/cli
       '@heryjs/core':
         specifier: workspace:*
         version: link:packages/core
@@ -219,9 +222,6 @@ importers:
       '@faker-js/faker':
         specifier: ^10.6.0
         version: 10.6.0
-      '@heryjs/cli':
-        specifier: workspace:*
-        version: link:packages/cli
       '@nestjs/cli':
         specifier: ^12.0.15
         version: 12.0.15(@swc/cli@0.8.2(@swc/core@1.16.30(@swc/helpers@0.5.24))(chokidar@5.0.0))(@swc/core@1.16.30(@swc/helpers@0.5.24))(@types/node@24.19.4)(fork-ts-checker-webpack-plugin@9.1.0(typescript@6.0.3)(webpack@5.106.2(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.1)))(prettier@3.10.2)(ts-loader@9.6.2(typescript@6.0.3)(webpack@5.106.2(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.1)))(tsconfig-paths-webpack-plugin@4.2.0)(webpack-node-externals@3.0.0)(webpack@5.106.2(@swc/core@1.16.30(@swc/helpers@0.5.24))(esbuild@0.28.1))
