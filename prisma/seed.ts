@@ -8,7 +8,16 @@ const DEMO_TENANT_ID = 'demo-tenant';
 const DEMO_EMAIL = 'demo@heryjs.local';
 const DEMO_PASSWORD = 'correct-horse-battery-staple';
 
+function assertLocalEnvironment(): void {
+  if (!['development', 'test'].includes(process.env.NODE_ENV ?? '')) {
+    throw new Error(
+      'The demo seed only runs with NODE_ENV development or test.',
+    );
+  }
+}
+
 async function main() {
+  assertLocalEnvironment();
   const adapter = new PrismaPg({ connectionString: env.DATABASE_URL });
   const prisma = new PrismaClient({ adapter });
 

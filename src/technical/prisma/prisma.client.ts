@@ -23,11 +23,7 @@ import { TraceContextStorage } from '../tracing/trace-context';
 import { modelRegistries } from './model-annotations';
 import { warnWhenRowLevelSecurityDisabled } from './row-level-security';
 import { AmbientTransactionStorage } from './transaction-context';
-import type { AfterCommitCallback } from './transaction-context';
-
-const logger = new Logger('AtomicTransaction');
-const ATOMIC_TRANSACTION_TIMEOUT_MS = 30_000;
-const ATOMIC_TRANSACTION_MAX_WAIT_MS = 10_000;
+import { openAtomicTransaction } from './open-atomic-transaction';
 
 interface PrismaQueryEvent {
   query: string;
@@ -225,42 +221,53 @@ export function createTenantScopedPrismaClient() {
     query: {
       $allModels: {
         async $allOperations({ model, operation, args, query }) {
-          const result = await query(args);
+          const isAudited =
+            registries.audited.has(model) && AUDITED_OPERATIONS.has(operation);
+          const run = async () => {
+            const result = await query(args);
 
-          if (
-            registries.audited.has(model) &&
-            AUDITED_OPERATIONS.has(operation)
-          ) {
-            const record = result as { id?: string } | null;
+            if (isAudited) {
+              const record = result as { id?: string } | null;
 
-            const entry = {
-              tenantId: TenantContextStorage.getTenantId(),
-              model,
-              operation,
-              recordId: record?.id ?? null,
-              data: redactEncryptedColumns(model, result),
-              userId: TenantContextStorage.getUserId(),
-              impersonatedBy: TenantContextStorage.getImpersonatedBy(),
-            };
+              const entry = {
+                tenantId: TenantContextStorage.getTenantId(),
+                model,
+                operation,
+                recordId: record?.id ?? null,
+                data: redactEncryptedColumns(model, result),
+                userId: TenantContextStorage.getUserId(),
+                impersonatedBy: TenantContextStorage.getImpersonatedBy(),
+              };
+              const ambient = AmbientTransactionStorage.current();
+
+              if (ambient) {
+                await writeAuditLogInTransaction(ambient.tx, entry);
+              } else {
+                await writeAuditLog(rawClient, entry);
+              }
+            }
+
             const ambient = AmbientTransactionStorage.current();
 
-            if (ambient) {
-              await writeAuditLogInTransaction(ambient.tx, entry);
-            } else {
-              await writeAuditLog(rawClient, entry);
-            }
+            await recordHistoryOf(ambient ? ambient.tx : rawClient, {
+              model,
+              operation,
+              args,
+              result,
+            });
+
+            return result;
+          };
+
+          if (!isAudited || AmbientTransactionStorage.current()) {
+            return run();
           }
 
-          const ambient = AmbientTransactionStorage.current();
-
-          await recordHistoryOf(ambient ? ambient.tx : rawClient, {
-            model,
-            operation,
-            args,
-            result,
-          });
-
-          return result;
+          return openAtomicTransaction(
+            rawClient,
+            rlsEnabled ? TenantContextStorage.getTenantId() : null,
+            run,
+          );
         },
       },
     },
@@ -275,13 +282,13 @@ export function createTenantScopedPrismaClient() {
             // (a User with its BlogPosts), and the policy hides those rows
             // unless the tenant travels with the query.
             const tenantId = TenantContextStorage.findTenantId();
+            const ambient = AmbientTransactionStorage.current();
 
-            if (
-              !rlsEnabled ||
-              tenantId === null ||
-              AmbientTransactionStorage.current() ||
-              !readsRelations(args)
-            ) {
+            if (ambient) {
+              return runOnDelegate(ambient.tx, model, operation, args);
+            }
+
+            if (!rlsEnabled || tenantId === null || !readsRelations(args)) {
               return query(args);
             }
 
@@ -390,39 +397,12 @@ export function createTenantScopedPrismaClient() {
       },
     },
     client: {
-      async $atomic<T>(callback: () => Promise<T>): Promise<T> {
-        if (AmbientTransactionStorage.current()) {
-          return callback();
-        }
-
-        const afterCommit: AfterCommitCallback[] = [];
-        const tenantId = TenantContextStorage.getTenantId();
-
-        const result = await rawClient.$transaction(
-          async (tx) => {
-            if (rlsEnabled) {
-              await tx.$executeRaw`SELECT set_config('app.tenant_id', ${tenantId}, true)`;
-            }
-
-            return AmbientTransactionStorage.run({ tx, afterCommit }, callback);
-          },
-          {
-            timeout: ATOMIC_TRANSACTION_TIMEOUT_MS,
-            maxWait: ATOMIC_TRANSACTION_MAX_WAIT_MS,
-          },
+      $atomic<T>(callback: () => Promise<T>): Promise<T> {
+        return openAtomicTransaction(
+          rawClient,
+          rlsEnabled ? TenantContextStorage.getTenantId() : null,
+          callback,
         );
-
-        for (const callbackAfterCommit of afterCommit) {
-          try {
-            await callbackAfterCommit();
-          } catch (error) {
-            logger.warn(
-              `a side effect queued for after commit failed: ${(error as Error).message}`,
-            );
-          }
-        }
-
-        return result;
       },
     },
   });

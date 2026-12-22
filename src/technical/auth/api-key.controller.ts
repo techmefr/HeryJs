@@ -45,7 +45,11 @@ export class ApiKeyController {
     @Body(new ZodValidationPipe(createApiKeySchema)) body: CreateApiKeyInput,
   ) {
     assertNotApiKey(req);
-    const created = await this.apiKeys.create(req.user, body.name);
+    const created = await this.apiKeys.create(
+      req.user,
+      body.name,
+      body.expiresInDays,
+    );
     return ok(created, [
       'API key created. This is the only time the key is shown.',
     ]);

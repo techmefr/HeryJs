@@ -26,11 +26,12 @@ export class LoginThrottle {
   async recordFailure(email: string): Promise<void> {
     const hash = digest(email);
     const failuresKey = `${FAILURES_PREFIX}${hash}`;
-    const count = await this.redis().incr(failuresKey);
-
-    if (count === 1) {
-      await this.redis().expire(failuresKey, env.AUTH_LOCKOUT_SECONDS);
-    }
+    const replies = await this.redis()
+      .multi()
+      .incr(failuresKey)
+      .expire(failuresKey, env.AUTH_LOCKOUT_SECONDS, 'NX')
+      .exec();
+    const count = Number(replies?.[0]?.[1]);
 
     if (count >= env.AUTH_LOCKOUT_MAX_ATTEMPTS) {
       await this.redis().set(

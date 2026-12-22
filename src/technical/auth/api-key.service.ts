@@ -6,6 +6,7 @@ import type { Page, PageQuery } from '#technical/http/page-query';
 import type { AuthenticatedUser } from './auth.types';
 
 const KEY_PREFIX = 'hery_ak_';
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function hash(rawKey: string): string {
   return createHash('sha256').update(rawKey).digest('hex');
@@ -26,8 +27,8 @@ export interface ApiKeySummary {
 }
 
 /**
- * Every non-interactive caller (CI, scripts) needs a credential that never
- * expires on its own and never depends on a login flow -- a bearer token
+ * Every non-interactive caller (CI, scripts) needs a credential that expires
+ * only when asked to and never depends on a login flow -- a bearer token
  * scoped to the same user a session would resolve to, distinguished from one
  * by its prefix alone so SessionGuard can route either to the right check.
  * The raw key is only ever returned once, at creation: everything after that
@@ -40,7 +41,11 @@ export class ApiKeyService {
     return token.startsWith(KEY_PREFIX);
   }
 
-  async create(user: AuthenticatedUser, name: string): Promise<CreatedApiKey> {
+  async create(
+    user: AuthenticatedUser,
+    name: string,
+    expiresInDays?: number,
+  ): Promise<CreatedApiKey> {
     const secret = randomBytes(24).toString('base64url');
     const lookupPrefix = randomBytes(6).toString('base64url');
     const rawKey = `${KEY_PREFIX}${lookupPrefix}.${secret}`;
@@ -51,6 +56,9 @@ export class ApiKeyService {
         name,
         prefix: lookupPrefix,
         hashedKey: hash(rawKey),
+        expiresAt: expiresInDays
+          ? new Date(Date.now() + expiresInDays * DAY_MS)
+          : null,
       },
     });
 
@@ -119,7 +127,11 @@ export class ApiKeyService {
       include: { user: { select: { id: true, email: true } } },
     });
 
-    if (!key || key.revokedAt) {
+    if (
+      !key ||
+      key.revokedAt ||
+      (key.expiresAt && key.expiresAt < new Date())
+    ) {
       return null;
     }
 

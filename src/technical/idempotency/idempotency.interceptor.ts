@@ -8,7 +8,10 @@ import type { Request, Response } from 'express';
 import { lastValueFrom, Observable, of } from 'rxjs';
 import { IdempotencyLockTimeoutException } from '#technical/errors/idempotency-lock-timeout.exception';
 import { LockService } from '#technical/lock/lock.service';
-import { TenantContextStorage } from '#technical/tenancy/tenant-context';
+import {
+  TenantContextStorage,
+  UNAUTHENTICATED_TENANT_ID,
+} from '#technical/tenancy/tenant-context';
 import { IdempotencyKeyStore } from './idempotency-key.store';
 import type { IdempotencyRecord } from './idempotency-key.store';
 import {
@@ -36,6 +39,17 @@ interface IdempotentRequest {
   key: string;
   route: string;
   bodyHash: string;
+}
+
+function scopedToCaller(key: string, address: string | undefined): string {
+  const context = TenantContextStorage.current();
+
+  if (context?.userId) {
+    return `${context.userId}:${key}`;
+  }
+
+  const isAnonymous = context?.tenantId === UNAUTHENTICATED_TENANT_ID;
+  return isAnonymous ? `${address}:${key}` : key;
 }
 
 @Injectable()
@@ -69,7 +83,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
     const response = context.switchToHttp().getResponse<Response>();
     const idempotent: IdempotentRequest = {
       tenantId,
-      key,
+      key: scopedToCaller(key, request.ip),
       route: routeOf(request),
       bodyHash: hashBody(request.body),
     };

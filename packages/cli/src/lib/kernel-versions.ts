@@ -147,6 +147,7 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
     ],
     'src/devtools/pipeline/pipeline.middleware.ts': [
       '4a99952600c35c802cda068474f46c7c6ef2a40a2ed05a742c8f877081a036a7',
+      '58e0864d27eee32dc676cd5fd39997dfa082256bf2338ebcb921441c5a10d65c',
     ],
     'src/devtools/pipeline/pipeline.module.ts': [
       '9a958d5dc16e93f409a8e97bc0dacd51a34c9e0e4919ce91d16d32eb83b5f373',
@@ -355,6 +356,7 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
       '071f2d577512add98276c554a3e8b2ffb058dd22920ee418d9781539cc22332b',
       '30c6b1b8102c560b57323cf2deb3e31365158fc41eb9d858e0b5f2c5acf71312',
       '3f86c9038dabcc37c7a8e7169bdcfee586cede76411a22c8432e2a7dc3171d21',
+      '8149964f562d86c32a55571afc96aa655c12a0816170d63e2cfffb58225af1ec',
       '932322e155deb17c5e6131ea38d295cb72d564b3527de48f889f7aba17fa9f47',
       'e6e9ad89ebab3eaa0fde328850d167114ea2e6c4f3f591e2ec55c3a3574f9296',
     ],
@@ -367,10 +369,12 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
     ],
     'src/technical/auth/api-key.schemas.ts': [
       '1278e4557fd852a41c596fff5c23d216793a1bd1c541169e70558bf80c51abeb',
+      'abff2db574fe074aef133ebcc81febbf339db482bc2cdd73414706c9bf2af485',
     ],
     'src/technical/auth/api-key.service.ts': [
       '828f53b62643336a035782d87374a9ebe56b28a0fc77a85a311f23fccabb5225',
       '95e6abde21cd7441bad0bb00cf1f334d3c522ad531e83bd0fb63e236183006d5',
+      'ef748da53ee33083877e5ef84f45cd498c73d9c97f8fae638338b4df7e471097',
     ],
     'src/technical/auth/auth-mailer.spec.ts': [
       '117548e5aa996c13456e47c62f058faeb29e89ecb3c5b289437f6f98846e6efe',
@@ -461,6 +465,7 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
       'f57a20ef02dac69896f29f97293887e90a0342d42bd5501c52ad4312a9e895e0',
     ],
     'src/technical/auth/login-throttle.ts': [
+      '33528fef36c2a9cca5135f282ebcb6587503a2783d6dd1f3b488e9097ba62249',
       '4dc44103f3a3d5d9f6c27252b3f4143868c588d02fe1fc252c22a77ea89e2f83',
     ],
     'src/technical/auth/password.service.ts': [
@@ -508,6 +513,7 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
       'c8dbc5d2eccb0cbf591badbb9ddb134b70d6d757ae8dfb43718324bcaabfb63d',
       'ca6240ab3b283f868e8866244070688aa30ef901bb03f789842f68d3294c6cb5',
       'd3b13f8a3a788a7887581794b7e52f4b75b99e86ba750544f62c4a7521a5b4ea',
+      'e0dcfc4fed995845479972be82b69e3710daa46a67606ea87ee2765f005f570f',
       'eb4c69149c4d85976947bb9b6ab18c0467e95faa6531a6ac16e1541c967e5b69',
     ],
     'src/technical/auth/session-management.http.spec.ts': [
@@ -1526,11 +1532,13 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
     ],
     'src/technical/idempotency/idempotency.interceptor.ts': [
       '419519bcb82b4708b2acaff47857182244dbee0c6fd6e1988e0fe6a9cc3b27ff',
+      '5753c9208d41f3506d559deb62ce7facd8b8b87bb73523124b033f26d5a266f5',
     ],
     'src/technical/idempotency/idempotency.module.ts': [
       'df33542910add28ffb2db65778edcc1c38b9aaa1e87c22cbc48116f638ba8b0b',
     ],
     'src/technical/idempotency/idempotency.util.ts': [
+      '04abbc40cfcab6f1e3f83384ebb22a22ce0166f07240a76629bc4004597edbe1',
       '60cc80f64ce05db9b62a223e3b1275f24b8c7910a44ebb43720bd4d20ee0f6e5',
     ],
     'src/technical/import/import-driver.ts': [
@@ -2066,6 +2074,9 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
       '24f9471dfaeabf6ca3af53bc3bff1216f7f911b452eecb533b04407e1917ffb5',
       '3cf590df48593fa274700174ff1c353bf4a3ee839e6437be25eaefc342115c68',
     ],
+    'src/technical/prisma/open-atomic-transaction.ts': [
+      'd3f75a4b609d6fa00fc544b7cff3318fa99479140a090679d787fb54ca678866',
+    ],
     'src/technical/prisma/prisma-audit-rls.spec.ts': [
       '18d72e326d22abaf759d54b1e6c33b0c68ca4d77a073edc2add0858b413f94e5',
       '413b2de51d27a50845483dec8d99de350697e32cc247e4ebe0e225e367122c6a',
@@ -2093,6 +2104,7 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
       '1f51b0343ed521003c09358bbf99738bab258374fa9f6ae1f38592a9b414edff',
       '1f6c7dd8f9d8173c96017fb4ad9eb4899d34b50e6e7168beb07488b3d8edf468',
       '25c828f1fda73d692cd15c4a773df858ad398b52955c6e7609976836453f54ea',
+      '3c9f1a62094d24903636ae89d303c060046a1fc06dc3498fc08df89e46fa9a8c',
       '3ee589b59cc0272420e2920928cd43d09ea65d17714bc1611e58d0ab538506d4',
       '41dc46cc73f26d9d39949dec59ae15d59b33357b968a307061b760b22b1cf191',
       '497a4b28826f9d3fe5c9917dcb6321131471617fcd432b4198b7f19bb37ec984',
@@ -2564,6 +2576,9 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
     'src/technical/secrets/secrets.service.ts': [
       '1a3257ae3db6ded593ec4e80626c5b614a9bd5b2534964c5c13cf1a2e042ca2a',
       '224144b319df924cc1ec682c3dab417ef01eaf2a6b1054c6c5bf374765a897ca',
+    ],
+    'src/technical/security-repro.http.spec.ts': [
+      'fef7ee7dbca77e38c42ec4137347883b92294dcc1be8de0219cc828550074261',
     ],
     'src/technical/seeders/agency.policy.ts': [
       '446e1978b11d86cc95f4d1c7b21538e5c355e7248e3b8ee63f8fd13d22a227d7',
