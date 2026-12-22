@@ -23,6 +23,7 @@ allowBuilds:
 minimumReleaseAge: 1440
 
 overrides:
+  'mysql2@<3.25.0': ^3.25.0
   'css-what@<8.1.0': ^8.1.0
   "@swc/cli>minimatch": "^11.0.10"
   "glob@<14.0.6": "^14.0.6"
