@@ -6,7 +6,7 @@ const ROOT = path.join(__dirname, '..', '..', '..', '..');
 
 const MANIFEST = JSON.parse(
   readFileSync(path.join(ROOT, 'package.json'), 'utf8'),
-) as { files: string[] };
+) as { files: string[]; dependencies: Record<string, string> };
 
 /**
  * What the scaffolder reads out of the payload besides the entries it copies
@@ -85,6 +85,13 @@ describe('the payload the published package has to carry', () => {
     'does not ship %s, which comes as a package',
     (entry) => {
       expect(MANIFEST.files).not.toContain(entry);
+    },
+  );
+
+  it.each(['@heryjs/core', '@heryjs/cli'])(
+    'installs %s with the published package, which resolves it',
+    (name) => {
+      expect(MANIFEST.dependencies[name]).toBeDefined();
     },
   );
 

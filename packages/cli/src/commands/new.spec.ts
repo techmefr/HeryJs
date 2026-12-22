@@ -60,6 +60,16 @@ describe('the manifest a generated project starts from', () => {
     >;
   }
 
+  it('keeps the CLI a development dependency of the project', () => {
+    const manifest = generated() as {
+      dependencies: Record<string, string>;
+      devDependencies: Record<string, string>;
+    };
+
+    expect(manifest.dependencies['@heryjs/cli']).toBeUndefined();
+    expect(manifest.devDependencies['@heryjs/cli']).toBe('workspace:*');
+  });
+
   it('takes the name the developer typed', () => {
     expect(generated().name).toBe('my-app');
     expect(generated().description).toBe('A HeryJs project.');

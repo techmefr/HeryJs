@@ -34,7 +34,7 @@ import {
 import { adoptCliPackage, withCliBin } from '../lib/cli-package';
 import { frameworkRoot } from '../lib/framework-root';
 import { applyKernelPackageRewrites } from '../lib/kernel-dependency';
-import { KERNEL_PACKAGE } from '../lib/kernel-public-api';
+import { CLI_PACKAGE, KERNEL_PACKAGE } from '../lib/kernel-public-api';
 import { pascalCase } from '../lib/naming';
 import { bareName, runtimeImports } from '../lib/runtime-imports';
 import { stripModelsFromSchemaFolder } from '../lib/strip-example';
@@ -450,7 +450,26 @@ export function projectManifest(
   // examples/blog-post, which a project does not have.
   delete manifest.scripts['docs:examples'];
 
+  moveCliToDevDependencies(manifest);
+
   return manifest;
+}
+
+function moveCliToDevDependencies(manifest: {
+  dependencies?: Record<string, string>;
+  devDependencies?: Record<string, string>;
+}): void {
+  const range = manifest.dependencies?.[CLI_PACKAGE];
+
+  if (range === undefined) {
+    return;
+  }
+
+  delete manifest.dependencies![CLI_PACKAGE];
+  manifest.devDependencies = {
+    ...manifest.devDependencies,
+    [CLI_PACKAGE]: range,
+  };
 }
 
 function rewritePackageJson(destRoot: string, projectName: string): void {
