@@ -64,6 +64,7 @@ model ApiKey {
   hashedKey String
   createdAt DateTime  @default(now())
   revokedAt DateTime?
+  expiresAt DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

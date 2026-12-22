@@ -1,13 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable, NestMiddleware } from '@nestjs/common';
 import { NextFunction, Request, Response } from 'express';
+import { isDevEnvironmentNow } from '#technical/config/module-env';
 import { TraceContextStorage } from '#technical/tracing/trace-context';
 import { PipelineStore } from './pipeline.store';
 
 // Opens the trace context outermost, before TenantMiddleware, so every
 // downstream guard, interceptor, handler, and Prisma call made while
-// resolving the request can attach a step to it. Never opened in
-// production: an unopened context makes every pushStep() a no-op, so the
+// resolving the request can attach a step to it. Only opened in a
+// development environment: an unopened context makes every pushStep() a no-op, so the
 // instrumentation calls sprinkled through technical/ cost one getStore()
 // check and keep no data in memory once traffic is real.
 @Injectable()
@@ -15,7 +16,7 @@ export class PipelineMiddleware implements NestMiddleware {
   constructor(private readonly store: PipelineStore) {}
 
   use(req: Request, res: Response, next: NextFunction) {
-    if (process.env.NODE_ENV === 'production') {
+    if (!isDevEnvironmentNow()) {
       next();
       return;
     }

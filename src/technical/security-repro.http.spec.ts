@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
+import type { Prisma } from '@prisma/client';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '#app.module';
 import { registerAndLogin } from '#devtools/testing/register-and-login';
 import type { TestUser } from '#devtools/testing/register-and-login';
+import * as auditLog from '#technical/audit/audit-log';
 import { authPrismaClient } from '#technical/auth/better-auth.instance';
 import { createTenantScopedPrismaClient } from '#technical/prisma/prisma.client';
 import { TenantContextStorage } from '#technical/tenancy/tenant-context';
@@ -105,6 +107,56 @@ describe('security reproductions', () => {
       ),
     ).rejects.toThrow('abort');
     const survivors = await authPrismaClient.user.count({ where: { email } });
+    await client.$disconnect();
+
+    expect(survivors).toBe(0);
+  });
+
+  it('refuses an expired API key', async () => {
+    const user = await registerAndLogin(app);
+    const { data } = (await createKey(user).expect(201)).body as ApiKeyResponse;
+    await authPrismaClient.apiKey.update({
+      where: { id: data.id },
+      data: { expiresAt: new Date(Date.now() - 1000) },
+    });
+
+    await request(app.getHttpServer())
+      .get('/teams')
+      .set('Authorization', `Bearer ${data.key}`)
+      .expect(401);
+  });
+
+  it('rolls back an audited write when its audit entry fails', async () => {
+    const client = createTenantScopedPrismaClient();
+    const tenantId = randomUUID();
+    const user = await authPrismaClient.user.create({
+      data: { email: `${randomUUID()}@example.test` },
+    });
+    const failure = jest
+      .spyOn(auditLog, 'writeAuditLogInTransaction')
+      .mockRejectedValue(new Error('audit unavailable'));
+    const standalone = jest
+      .spyOn(auditLog, 'writeAuditLog')
+      .mockRejectedValue(new Error('audit unavailable'));
+
+    await expect(
+      TenantContextStorage.run(
+        { tenantId },
+        async () =>
+          await client.blogPost.create({
+            data: {
+              title: 'unaudited',
+              ownerId: user.id,
+            } as Prisma.BlogPostUncheckedCreateInput,
+          }),
+      ),
+    ).rejects.toThrow('audit unavailable');
+    failure.mockRestore();
+    standalone.mockRestore();
+    const survivors = await TenantContextStorage.run(
+      { tenantId },
+      async () => await client.blogPost.count(),
+    );
     await client.$disconnect();
 
     expect(survivors).toBe(0);
