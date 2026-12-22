@@ -15,9 +15,9 @@ HeryJs is a batteries-included framework built on top of NestJS. It is not a run
 
 A HeryJs project is split into four layers, by **lifecycle** rather than by theme — whether a piece of code is always present, optional, business-specific, or dev-only:
 
-- `technical/` — the kernel, never optional: capabilities engine, teams, tenancy middleware, error handling, HTTP envelope, auth.
+- `technical/` — the kernel, never optional, installed as `@heryjs/core`: capabilities engine, teams, tenancy middleware, error handling, HTTP envelope, auth.
 - `functional/` — one folder per business resource, each following the same shape: a `.module.ts`, `.controller.ts`, `.service.ts`, `.policy.ts`, `.dto.ts` and `.spec.ts` at minimum, named after the resource.
-- `modules/` — what arrives through `hery install` and can be removed again: mail, storage, WebSockets, streaming.
+- modules — what arrives through `hery install` and can be removed again: mail, storage, WebSockets, streaming.
 - `devtools/` — the request inspector and test helpers, which never ship to production.
 
 An architecture linter (dependency-cruiser, plus a Jest convention test) enforces the split in CI: the kernel never reaches into a domain or an optional module, no module reaches into another, nothing but a spec reaches into `devtools/`, and every resource folder carries the files this convention expects. See [Project structure](./guides/project-structure/).
