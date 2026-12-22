@@ -352,15 +352,6 @@ export const createScenarios: PlaygroundScenario[] = [
         label: 'query',
         status: 'ok',
         detail: {
-          sql: 'COMMIT',
-          params: '[]',
-        },
-      },
-      {
-        stage: 'prisma',
-        label: 'query',
-        status: 'ok',
-        detail: {
           sql: 'INSERT INTO "public"."AuditLog" ("id","tenantId","model","operation","recordId","data","userId","impersonatedBy","hash","previousHash","createdAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING "public"."AuditLog"."id", "public"."AuditLog"."sequence", "public"."AuditLog"."tenantId", "public"."AuditLog"."model", "public"."AuditLog"."operation", "public"."AuditLog"."recordId", "public"."AuditLog"."data", "public"."AuditLog"."userId", "public"."AuditLog"."impersonatedBy", "public"."AuditLog"."hash", "public"."AuditLog"."previousHash", "public"."AuditLog"."createdAt", "public"."AuditLog"."redactedAt"',
           params:
             '["cxmpl00000000000000000007","default","BlogPost","create","cxmpl00000000000000000006","{\\"id\\":\\"cxmpl00000000000000000006\\",\\"tenantId\\":\\"default\\",\\"ownerId\\":\\"cxmpl00000000000000000001\\",\\"title\\":\\"Hello world\\",\\"slug\\":\\"hello-world-2\\",\\"summary\\":null,\\"body\\":null,\\"privateNote\\":null,\\"createdAt\\":\\"2026-01-15T09:00:04.000Z\\",\\"updatedAt\\":\\"2026-01-15T09:00:04.000Z\\",\\"deletedAt\\":null}","cxmpl00000000000000000001",null,"0000000000000000000000000000000000000000000000000000000000000001","0000000000000000000000000000000000000000000000000000000000000002","2026-01-15T09:00:04.000Z"]',
@@ -554,15 +545,6 @@ export const updateScenarios: PlaygroundScenario[] = [
         label: 'query',
         status: 'ok',
         detail: {
-          sql: 'COMMIT',
-          params: '[]',
-        },
-      },
-      {
-        stage: 'prisma',
-        label: 'query',
-        status: 'ok',
-        detail: {
           sql: 'INSERT INTO "public"."AuditLog" ("id","tenantId","model","operation","recordId","data","userId","impersonatedBy","hash","previousHash","createdAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING "public"."AuditLog"."id", "public"."AuditLog"."sequence", "public"."AuditLog"."tenantId", "public"."AuditLog"."model", "public"."AuditLog"."operation", "public"."AuditLog"."recordId", "public"."AuditLog"."data", "public"."AuditLog"."userId", "public"."AuditLog"."impersonatedBy", "public"."AuditLog"."hash", "public"."AuditLog"."previousHash", "public"."AuditLog"."createdAt", "public"."AuditLog"."redactedAt"',
           params:
             '["cxmpl00000000000000000010","default","BlogPost","update","cxmpl00000000000000000009","{\\"id\\":\\"cxmpl00000000000000000009\\",\\"tenantId\\":\\"default\\",\\"ownerId\\":\\"cxmpl00000000000000000001\\",\\"title\\":\\"Hello world (v2)\\",\\"slug\\":\\"hello-world-v2\\",\\"summary\\":null,\\"body\\":null,\\"privateNote\\":null,\\"createdAt\\":\\"2026-01-15T09:00:05.000Z\\",\\"updatedAt\\":\\"2026-01-15T09:00:05.000Z\\",\\"deletedAt\\":null}","cxmpl00000000000000000001",null,"0000000000000000000000000000000000000000000000000000000000000003","0000000000000000000000000000000000000000000000000000000000000004","2026-01-15T09:00:05.000Z"]',
@@ -691,15 +673,6 @@ export const updateScenarios: PlaygroundScenario[] = [
         detail: {
           policy: 'canUpdateAnyBlogPost',
           scope: 'own',
-        },
-      },
-      {
-        stage: 'prisma',
-        label: 'query',
-        status: 'ok',
-        detail: {
-          sql: 'COMMIT',
-          params: '[]',
         },
       },
       {
@@ -944,15 +917,6 @@ export const deleteScenarios: PlaygroundScenario[] = [
         label: 'query',
         status: 'ok',
         detail: {
-          sql: 'COMMIT',
-          params: '[]',
-        },
-      },
-      {
-        stage: 'prisma',
-        label: 'query',
-        status: 'ok',
-        detail: {
           sql: 'INSERT INTO "public"."AuditLog" ("id","tenantId","model","operation","recordId","data","userId","impersonatedBy","hash","previousHash","createdAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING "public"."AuditLog"."id", "public"."AuditLog"."sequence", "public"."AuditLog"."tenantId", "public"."AuditLog"."model", "public"."AuditLog"."operation", "public"."AuditLog"."recordId", "public"."AuditLog"."data", "public"."AuditLog"."userId", "public"."AuditLog"."impersonatedBy", "public"."AuditLog"."hash", "public"."AuditLog"."previousHash", "public"."AuditLog"."createdAt", "public"."AuditLog"."redactedAt"',
           params:
             '["cxmpl00000000000000000017","default","BlogPost","update","cxmpl00000000000000000016","{\\"id\\":\\"cxmpl00000000000000000016\\",\\"tenantId\\":\\"default\\",\\"ownerId\\":\\"cxmpl00000000000000000001\\",\\"title\\":\\"Hello world\\",\\"slug\\":\\"hello-world-3\\",\\"summary\\":null,\\"body\\":null,\\"privateNote\\":null,\\"createdAt\\":\\"2026-01-15T09:00:07.000Z\\",\\"updatedAt\\":\\"2026-01-15T09:00:07.000Z\\",\\"deletedAt\\":\\"2026-01-15T09:00:07.000Z\\"}","cxmpl00000000000000000001",null,"0000000000000000000000000000000000000000000000000000000000000007","0000000000000000000000000000000000000000000000000000000000000008","2026-01-15T09:00:07.000Z"]',
@@ -1063,15 +1027,6 @@ export const deleteScenarios: PlaygroundScenario[] = [
         detail: {
           policy: 'canDeleteAnyBlogPost',
           scope: 'own',
-        },
-      },
-      {
-        stage: 'prisma',
-        label: 'query',
-        status: 'ok',
-        detail: {
-          sql: 'COMMIT',
-          params: '[]',
         },
       },
       {
@@ -1234,15 +1189,6 @@ export const restoreScenarios: PlaygroundScenario[] = [
         label: 'query',
         status: 'ok',
         detail: {
-          sql: 'COMMIT',
-          params: '[]',
-        },
-      },
-      {
-        stage: 'prisma',
-        label: 'query',
-        status: 'ok',
-        detail: {
           sql: 'INSERT INTO "public"."AuditLog" ("id","tenantId","model","operation","recordId","data","userId","impersonatedBy","hash","previousHash","createdAt") VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING "public"."AuditLog"."id", "public"."AuditLog"."sequence", "public"."AuditLog"."tenantId", "public"."AuditLog"."model", "public"."AuditLog"."operation", "public"."AuditLog"."recordId", "public"."AuditLog"."data", "public"."AuditLog"."userId", "public"."AuditLog"."impersonatedBy", "public"."AuditLog"."hash", "public"."AuditLog"."previousHash", "public"."AuditLog"."createdAt", "public"."AuditLog"."redactedAt"',
           params:
             '["cxmpl00000000000000000024","default","BlogPost","update","cxmpl00000000000000000023","{\\"id\\":\\"cxmpl00000000000000000023\\",\\"tenantId\\":\\"default\\",\\"ownerId\\":\\"cxmpl00000000000000000001\\",\\"title\\":\\"Hello world\\",\\"slug\\":\\"hello-world-4\\",\\"summary\\":null,\\"body\\":null,\\"privateNote\\":null,\\"createdAt\\":\\"2026-01-15T09:00:09.000Z\\",\\"updatedAt\\":\\"2026-01-15T09:00:09.000Z\\",\\"deletedAt\\":null}","cxmpl00000000000000000001",null,"0000000000000000000000000000000000000000000000000000000000000011","0000000000000000000000000000000000000000000000000000000000000012","2026-01-15T09:00:09.000Z"]',
@@ -1353,15 +1299,6 @@ export const restoreScenarios: PlaygroundScenario[] = [
         detail: {
           policy: 'canRestoreAnyBlogPost',
           scope: 'own',
-        },
-      },
-      {
-        stage: 'prisma',
-        label: 'query',
-        status: 'ok',
-        detail: {
-          sql: 'COMMIT',
-          params: '[]',
         },
       },
       {
