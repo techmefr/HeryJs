@@ -54,6 +54,15 @@ async function authenticate(
   };
 }
 
+async function isBanned(userId: string): Promise<boolean> {
+  const { banned, banExpires } = await authPrismaClient.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { banned: true, banExpires: true },
+  });
+
+  return banned && (banExpires === null || banExpires > new Date());
+}
+
 @Injectable()
 export class SessionAuthProvider implements AuthProvider {
   constructor(private readonly apiKeys: ApiKeyService) {}
@@ -106,7 +115,7 @@ export class SessionAuthProvider implements AuthProvider {
       headers: new Headers({ authorization: `Bearer ${token}` }),
     });
 
-    if (!session) {
+    if (!session || (await isBanned(session.user.id))) {
       return null;
     }
 
@@ -120,6 +129,10 @@ export class SessionAuthProvider implements AuthProvider {
 
   async validateApiKey(token: string): Promise<AuthenticatedUser | null> {
     const identity = await this.apiKeys.validate(token);
-    return identity ? await authenticate(identity) : null;
+    if (!identity || (await isBanned(identity.id))) {
+      return null;
+    }
+
+    return await authenticate(identity);
   }
 }

@@ -275,13 +275,13 @@ export function createTenantScopedPrismaClient() {
             // (a User with its BlogPosts), and the policy hides those rows
             // unless the tenant travels with the query.
             const tenantId = TenantContextStorage.findTenantId();
+            const ambient = AmbientTransactionStorage.current();
 
-            if (
-              !rlsEnabled ||
-              tenantId === null ||
-              AmbientTransactionStorage.current() ||
-              !readsRelations(args)
-            ) {
+            if (ambient) {
+              return runOnDelegate(ambient.tx, model, operation, args);
+            }
+
+            if (!rlsEnabled || tenantId === null || !readsRelations(args)) {
               return query(args);
             }
 

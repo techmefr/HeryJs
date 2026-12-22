@@ -38,6 +38,11 @@ interface IdempotentRequest {
   bodyHash: string;
 }
 
+function scopedToCaller(key: string): string {
+  const userId = TenantContextStorage.current()?.userId;
+  return userId ? `${userId}:${key}` : key;
+}
+
 @Injectable()
 export class IdempotencyInterceptor implements NestInterceptor {
   constructor(
@@ -69,7 +74,7 @@ export class IdempotencyInterceptor implements NestInterceptor {
     const response = context.switchToHttp().getResponse<Response>();
     const idempotent: IdempotentRequest = {
       tenantId,
-      key,
+      key: scopedToCaller(key),
       route: routeOf(request),
       bodyHash: hashBody(request.body),
     };

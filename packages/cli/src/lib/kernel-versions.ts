@@ -508,6 +508,7 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
       'c8dbc5d2eccb0cbf591badbb9ddb134b70d6d757ae8dfb43718324bcaabfb63d',
       'ca6240ab3b283f868e8866244070688aa30ef901bb03f789842f68d3294c6cb5',
       'd3b13f8a3a788a7887581794b7e52f4b75b99e86ba750544f62c4a7521a5b4ea',
+      'e0dcfc4fed995845479972be82b69e3710daa46a67606ea87ee2765f005f570f',
       'eb4c69149c4d85976947bb9b6ab18c0467e95faa6531a6ac16e1541c967e5b69',
     ],
     'src/technical/auth/session-management.http.spec.ts': [
@@ -1526,11 +1527,13 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
     ],
     'src/technical/idempotency/idempotency.interceptor.ts': [
       '419519bcb82b4708b2acaff47857182244dbee0c6fd6e1988e0fe6a9cc3b27ff',
+      '6ddb1b4f8ccbec857fe82720224d0f9622a17332277fc904e8fb8f73c982a346',
     ],
     'src/technical/idempotency/idempotency.module.ts': [
       'df33542910add28ffb2db65778edcc1c38b9aaa1e87c22cbc48116f638ba8b0b',
     ],
     'src/technical/idempotency/idempotency.util.ts': [
+      '04abbc40cfcab6f1e3f83384ebb22a22ce0166f07240a76629bc4004597edbe1',
       '60cc80f64ce05db9b62a223e3b1275f24b8c7910a44ebb43720bd4d20ee0f6e5',
     ],
     'src/technical/import/import-driver.ts': [
@@ -2125,6 +2128,7 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
       'd7fa8ef30c94b633abb027671afe80fed4e86046abd3dd2f9b63613b81748e61',
       'eea01558d476e1f048d2943dabfe27ca872817e02fd3fa5bb6fa1e26b72823f5',
       'f55fbd0ed4025e5c26b7e07bada7f21e0f226700b8a1dc6b74c7ae8f6b7d76c7',
+      'f96e3c6feb54fa465a02f5516e83549c806bc22fff95c224e89c3219a8d1ab16',
       'fb2262cd278e9fccce41151580001d3e24252a2d7b13408bd4fbe93d7993ac85',
     ],
     'src/technical/prisma/prisma.module.ts': [
@@ -2564,6 +2568,9 @@ export const KERNEL_FILE_VERSIONS: Readonly<Record<string, readonly string[]>> =
     'src/technical/secrets/secrets.service.ts': [
       '1a3257ae3db6ded593ec4e80626c5b614a9bd5b2534964c5c13cf1a2e042ca2a',
       '224144b319df924cc1ec682c3dab417ef01eaf2a6b1054c6c5bf374765a897ca',
+    ],
+    'src/technical/security-repro.http.spec.ts': [
+      '52910b617f3888012efd1e6896c4d7b102caacaaed49918f16f7883da241d75c',
     ],
     'src/technical/seeders/agency.policy.ts': [
       '446e1978b11d86cc95f4d1c7b21538e5c355e7248e3b8ee63f8fd13d22a227d7',

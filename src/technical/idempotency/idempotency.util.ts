@@ -24,8 +24,7 @@ export function hashBody(body: unknown): string {
 }
 
 export function routeOf(request: Request): string {
-  const route = request.route as { path?: string } | undefined;
-  return `${request.method} ${route?.path ?? request.path}`;
+  return `${request.method} ${request.baseUrl ?? ''}${request.path}`;
 }
 
 export function isExpired(createdAt: Date, now: number = Date.now()): boolean {
