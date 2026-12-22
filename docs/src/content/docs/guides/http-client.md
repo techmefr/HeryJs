@@ -162,7 +162,7 @@ httpClient: {
 },
 ```
 
-Import `HttpClientModule` into `src/app.module.ts`, and `OfetchHttpClientModule` as well so the real driver has a provider to resolve. It is provided through a factory rather than plain class registration, because the driver takes its fetcher and sleeper as constructor parameters with defaults — that is what lets the retry and timeout policy be tested without a network or a real clock — and Nest would otherwise try to resolve them as providers.
+The module's contract wires both `HttpClientModule` and `OfetchHttpClientModule`, so the real driver has a provider to resolve. It is provided through a factory rather than plain class registration, because the driver takes its fetcher and sleeper as constructor parameters with defaults — that is what lets the retry and timeout policy be tested without a network or a real clock — and Nest would otherwise try to resolve them as providers.
 
 Every declared driver is resolved at boot, not just the active one, so a project running on `fake` locally finds out the ofetch package is missing on its own machine rather than the first time production starts with `HTTP_CLIENT_DRIVER=ofetch`. A `default` that is not declared fails the same way.
 

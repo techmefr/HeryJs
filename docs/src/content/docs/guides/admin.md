@@ -44,7 +44,7 @@ export interface DescribedController {
 }
 ```
 
-`capability` is the name of the policy function bound by `@Capability`, so the answer records not just that a route exists but which decision guards it. A route with no `@Capability` reports none — which for the kernel's own endpoints means they are gated at the controller level instead.
+`capability` is the name of the policy function bound by `@Capability`, so the answer records not just that a route exists but which decision guards it. A route with no `@Capability` reports none: such a route is declared with `@PublicRoute` and its reason, which `lint:capabilities` enforces.
 
 ### It reflects the container, not the filesystem
 
@@ -215,17 +215,20 @@ Both sit behind `@AdminStudio()` and admin-only capabilities (`canManageTenantAc
 | `ADMIN_STUDIO_REQUIRE_2FA` | `true` makes a platform operator without an enrolled second factor get 403. |
 | `PLATFORM_OPERATOR_IDS` | Comma separated user ids of the platform operators. Unset, nobody passes `canUseAdminStudio` in production. |
 
-The capability `canUseAdminStudio` is the platform operator in production (`PLATFORM_OPERATOR_IDS`), never a tenant admin. No header, query parameter or client value can switch the checks off.
+In production the capability `canUseAdminStudio` allows the platform operators (`PLATFORM_OPERATOR_IDS`), and a tenant admin as well only when `hery.config.ts` sets `admin.studioAccess: 'tenant-admin'`. No header, query parameter or client value can switch the checks off.
+
 ## Before you deploy any of this
 
 `/introspect` is a map of your application, and the protections on it are worth understanding precisely.
 
-**Unauthenticated callers get nothing** — `SessionGuard` runs first and returns 401 before anything is computed, which the spec asserts.
+**It carries a capability.** The route is behind `@AdminStudio()` and `@Capability(canUseAdminStudio)`, in the `read` rate-limit bucket.
 
-**Any authenticated session gets the whole map.** There is no capability check, no role, no admin flag and no tenant filter on `/introspect`. Combined with an unguarded `POST /auth/register`, that means in a non-production deployment anyone who can sign themselves up can enumerate every controller, route, handler name and capability name in the application — including routes they cannot call.
+**Unauthenticated callers get nothing.** `SessionGuard` answers 401 before anything is computed, which the spec asserts.
 
-**Production protection is a `NODE_ENV` string comparison.** `DevOnlyGuard` 404s when `NODE_ENV === 'production'` and nothing else. A deployment that sets `NODE_ENV=prod`, or forgets it entirely, exposes `/introspect` for real. There is no separate flag to turn it off.
+**Outside production, any signed-in session gets the whole map.** `canUseAdminStudio` allows every authenticated caller there. Combined with an open `POST /auth/register`, anyone who can sign themselves up can enumerate every controller, route, handler name and capability name, including routes they cannot call.
 
-**Guard order leaks existence.** Because `SessionGuard` is declared before `DevOnlyGuard`, an unauthenticated production request to `/introspect` answers 401 rather than the 404 that would make the route look absent. The same ordering applies to `/inspector/requests`, `/scheduler/tasks` and `/seeders`.
+**Production means `NODE_ENV` is exactly `production`.** A deployment that sets `NODE_ENV=prod`, or forgets it, is treated as not being production by the studio, and `ADMIN_STUDIO_ENABLED` is not consulted. This differs from `DevOnlyGuard`, which opens only for the values listed in `devTools.environments`.
+
+**In production the gate comes before authentication.** Without `ADMIN_STUDIO_ENABLED=true`, or from an address outside `ADMIN_STUDIO_ALLOWED_IPS`, an unauthenticated caller gets the same 404 as anyone else.
 
 The admin panel itself is a static bundle, so `PUBLIC_API_URL` is baked into shipped JavaScript, and the session token lives in browser storage readable by any script on the admin origin. Treat the panel as a development tool unless you have deliberately hardened both ends.

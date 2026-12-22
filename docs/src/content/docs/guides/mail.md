@@ -151,7 +151,7 @@ pnpm hery install mail-resend
 
 It lands in `src/modules/mail` rather than a folder of its own. That destination is load-bearing: `.dependency-cruiser.cjs` forbids one module importing another, so a driver living in `src/modules/mail-resend` could never reach the `MailDriver` contract — and landing beside the module it extends also means uninstalling `mail` takes its drivers with it.
 
-Import `ResendMailModule` into `src/app.module.ts`, declare `resend: { driver: 'resend' }`, and set `RESEND_API_KEY` and `RESEND_FROM`. Those two are parsed lazily, the first time the driver actually sends, so an app that declares Resend but runs on `log` is **never refused a boot over credentials it will never use**.
+`hery install` wires `ResendMailModule` through `hery.config.ts`. Declare `resend: { driver: 'resend' }`, and set `RESEND_API_KEY` and `RESEND_FROM`. Those two are parsed lazily, the first time the driver actually sends, so an app that declares Resend but runs on `log` is **never refused a boot over credentials it will never use**.
 
 The driver is one `POST` over `fetch`, with no SDK dependency — a package that added nothing but a typed wrapper around a single request would still have to be installed, audited and upgraded by everyone who only wanted to send mail. A non-2xx from Resend throws rather than logging, because the throw is what flips the `MailLog` row to `failed` and lets BullMQ see the job as failed.
 
@@ -161,7 +161,7 @@ The driver is one `POST` over `fetch`, with no SDK dependency — a package that
 pnpm hery install mail-smtp
 ```
 
-It lands in `src/modules/mail` for the same reason Resend does. Import `SmtpMailModule` into `src/app.module.ts`, declare `smtp: { driver: 'smtp' }`, and set the connection in the environment:
+It lands in `src/modules/mail` for the same reason Resend does. `hery install` wires `SmtpMailModule` through `hery.config.ts`. Declare `smtp: { driver: 'smtp' }`, and set the connection in the environment:
 
 | Variable             | Meaning                                                                           |
 | -------------------- | --------------------------------------------------------------------------------- |

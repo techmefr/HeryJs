@@ -91,7 +91,7 @@ This is a considered decision, not an oversight, and it is not permanent: the tr
 pnpm hery install graphql
 ```
 
-Installs an Apollo-driven endpoint and a session guard mirroring the REST auth flow, then asks you to import `GraphqlModule` into `src/app.module.ts`. The schema is code-first with `autoSchemaFile`, built in memory from decorated classes — no schema file to keep in sync, and nothing reads the blueprint at runtime.
+Installs an Apollo-driven endpoint and a session guard mirroring the REST auth flow, and declares `GraphqlModule` through `hery.config.ts`. The schema is code-first with `autoSchemaFile`, built in memory from decorated classes — no schema file to keep in sync, and nothing reads the blueprint at runtime.
 
 Authentication is `GqlSessionGuard`, which reads the same `Authorization: Bearer …` header and produces the same `MissingSessionException` / `InvalidSessionException` as REST. Tenancy needs no GraphQL-specific code: a GraphQL request is an HTTP POST, so the tenant middleware has already resolved the boundary before any resolver runs.
 
