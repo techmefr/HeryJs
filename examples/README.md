@@ -21,8 +21,8 @@ preset. Read as a showcase, it advertised a weaker framework than the one that e
 
 ## It is generated, not maintained
 
-`blog-post.yaml` is the blueprint, and everything except the two files named below is
-regenerated from it:
+`blog-post.yaml` is the blueprint, and everything except the hand-owned files named below
+is regenerated from it:
 
 ```
 pnpm hery generate examples/blog-post.yaml --force
@@ -38,12 +38,15 @@ rather than by hand.
 So there is nothing to keep in sync. Change a template and this check tells you the
 example is stale; regenerate and commit.
 
-## The one hand-owned file
+## The hand-owned files
 
-`blog-post.seeder.ts` is not something `hery generate` produces at all. It lives here
-rather than in `technical/` because a seeder for a domain is part of that domain, and
-putting it in shared infrastructure would make infrastructure depend on a business
-model — which the architecture linter refuses.
+Five files are not produced by `hery generate`: `blog-post.seeder.ts` and four specs,
+`doc-examples.spec.ts`, `blog-post-notes-route.spec.ts`,
+`blog-post-pagination.spec.ts` and `blog-post-change-feed.spec.ts`.
+
+The seeder lives here rather than in `technical/` because a seeder for a domain is part
+of that domain, and putting it in shared infrastructure would make infrastructure
+depend on a business model — which the architecture linter refuses.
 
 `blog-post.spec.ts` used to be hand-owned too: it started from the generated spec and
 added four proofs the template didn't write — collection scope parity, the trashed

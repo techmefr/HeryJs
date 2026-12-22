@@ -5,69 +5,35 @@ description: Every hery command — generating resources, installing modules, an
 
 The `hery` CLI is the only thing in this project that reads a blueprint. It is a build-time tool: a project depends on it as `@heryjs/cli`, and the running application never imports it.
 
-| Command                      | What it does                                                                            |
-| ---------------------------- | --------------------------------------------------------------------------------------- |
-| `new <name>`                 | Scaffolds a fresh HeryJs project in its own directory.                                  |
-| `create:blueprint <Name>`    | Writes a blueprint from prompts or defaults.                                            |
-| `generate <Name>`            | Writes a full resource from that blueprint.                                             |
-| `migrate --name <name>`      | Runs `prisma migrate dev`, then emits and applies any missing row-level policy.         |
-| `migrate:status`             | Lists every migration as applied, pending, failed or missing.                           |
-| `migrate:down`               | Prints the SQL that reverts the last migration.                                         |
-| `migrate:fresh`              | Drops everything and replays the history. Refuses in production.                        |
-| `db:seed`                    | Runs `prisma/seed.ts`; `--fresh` resets first.                                          |
-| `db:diff`                    | Prints the SQL that would bring the database to `prisma/schema/`.                       |
-| `db:branch <action> [name]`  | Creates, drops or lists throwaway copies of the database.                               |
-| `db:backup`                  | Dumps the database with `pg_dump`, keeping the newest N dumps.                          |
-| `db:backups`                 | Lists the dumps of this database.                                                       |
-| `db:restore <file>`          | Restores a dump; refuses a database that has data without `--force`.                    |
-| `install [modules...]`       | Installs optional modules.                                                              |
-| `uninstall <module>`         | Removes a module and reverses what installing it did.                                   |
-| `make:mail <Name>`           | Writes a `Mailable` into `src/functional/<domain>`.                                     |
-| `make:export <Name>`         | Writes an `Exportable` into `src/functional/<domain>`.                                  |
-| `make:job <Name>`            | Writes a queued job, its name and its retry policy.                                     |
-| `make:listener <Name>`       | Writes an event listener.                                                               |
-| `make:scheduled-task <Name>` | Writes a cron task that records its runs.                                               |
-| `module:list`                | Lists the modules available to install.                                                 |
-| `module:monitoring`          | Scaffolds Prometheus, Grafana and Loki.                                                 |
-| `search:reindex <Name>`      | Rebuilds a resource's search index from Postgres.                                       |
-| `openapi`                    | Emits an OpenAPI 3.1 document from every routed blueprint.                              |
-| `openapi:client`             | Emits a typed TypeScript client from the same blueprints.                               |
-| `secrets:key`                | Prints a new 32-byte key for `SECRETS_KEYS`.                                            |
-| `secrets:rotate`             | Re-encrypts every encrypted column to the active key.                                   |
-| `expose:list`                | Prints the catalog of `@ExposeAction`s.                                                 |
-| `expose:run <action>`        | Runs one exposed action, `--param name=value` per field.                                |
-| `up`                         | Checks that local dependencies are ready.                                               |
-| `doctor`                     | One command for environment, config and infra together.                                 |
-| `env pull`                   | Writes the resolved variables into `.env`.                                              |
-| `env run -- <command>`       | Runs a command with the resolved variables injected.                                    |
-| `lint`                       | Scores the project against conventions eslint and the architecture linter do not reach. |
-| `console`                    | Boots the app into a REPL.                                                              |
-| `hosts`                      | Adds the local hostname to your hosts file.                                             |
-| `mcp:serve`                  | A read-only MCP server over stdio.                                                      |
 | Command                       | What it does                                                                            |
 | ----------------------------- | --------------------------------------------------------------------------------------- |
 | `new <name>`                  | Scaffolds a fresh HeryJs project in its own directory.                                  |
 | `create:blueprint <Name>`     | Writes a blueprint from prompts or defaults.                                            |
 | `generate <Name>`             | Writes a full resource from that blueprint.                                             |
 | `migrate --name <name>`       | Runs `prisma migrate dev`, then emits and applies any missing row-level policy.         |
+| `migrate:status`              | Lists every migration as applied, pending, failed or missing.                           |
+| `migrate:down`                | Prints the SQL that reverts the last migration.                                         |
+| `migrate:fresh`               | Drops everything and replays the history. Refuses in production.                        |
+| `db:seed`                     | Runs `prisma/seed.ts`; `--fresh` resets first.                                          |
+| `db:diff`                     | Prints the SQL that would bring the database to `prisma/schema/`.                       |
+| `db:branch <action> [name]`   | Creates, drops or lists throwaway copies of the database.                               |
+| `db:backup`                   | Dumps the database with `pg_dump`, keeping the newest N dumps.                          |
+| `db:backups`                  | Lists the dumps of this database.                                                       |
+| `db:restore <file>`           | Restores a dump; refuses a database that has data without `--force`.                    |
 | `install [modules...]`        | Installs optional modules.                                                              |
-| `uninstall <module>`          | Removes a module and reverses what installing it did.                                   |
+| `uninstall <module>`          | Removes a module, leaving the patched files and the migration to you.                   |
 | `make:mail <Name>`            | Writes a `Mailable` into `src/functional/<domain>`.                                     |
 | `make:export <Name>`          | Writes an `Exportable` into `src/functional/<domain>`.                                  |
 | `make:job <Name>`             | Writes a queued job, its name and its retry policy.                                     |
 | `make:listener <Name>`        | Writes an event listener.                                                               |
 | `make:scheduled-task <Name>`  | Writes a cron task that records its runs.                                               |
-| `make:policy <Name>`          | Writes a capability policy, admin only until you say otherwise.                         |
-| `make:seeder <Name>`          | Writes a seeder exposed to `expose:run` and the mine, dev and test only.                |
-| `make:driver <module> <Name>` | Writes a driver and its token module from the module's own contract.                    |
-| `make:notification <Name>`    | Writes a notification with one method per channel.                                      |
-| `make:webhook-handler <Name>` | Writes a handler for one webhook source.                                                |
-| `routes`                      | Prints every route with its capability and rate-limit bucket.                           |
 | `module:list`                 | Lists the modules available to install.                                                 |
 | `module:monitoring`           | Scaffolds Prometheus, Grafana and Loki.                                                 |
 | `search:reindex <Name>`       | Rebuilds a resource's search index from Postgres.                                       |
 | `openapi`                     | Emits an OpenAPI 3.1 document from every routed blueprint.                              |
 | `openapi:client`              | Emits a typed TypeScript client from the same blueprints.                               |
+| `secrets:key`                 | Prints a new 32-byte key for `SECRETS_KEYS`.                                            |
+| `secrets:rotate`              | Re-encrypts every encrypted column to the active key.                                   |
 | `expose:list`                 | Prints the catalog of `@ExposeAction`s.                                                 |
 | `expose:run <action>`         | Runs one exposed action, `--param name=value` per field.                                |
 | `up`                          | Checks that local dependencies are ready.                                               |
@@ -78,6 +44,21 @@ The `hery` CLI is the only thing in this project that reads a blueprint. It is a
 | `console`                     | Boots the app into a REPL.                                                              |
 | `hosts`                       | Adds the local hostname to your hosts file.                                             |
 | `mcp:serve`                   | A read-only MCP server over stdio.                                                      |
+| `make:policy <Name>`          | Writes a capability policy, admin only until you say otherwise.                         |
+| `make:seeder <Name>`          | Writes a seeder exposed to `expose:run` and the mine, dev and test only.                |
+| `make:driver <module> <Name>` | Writes a driver and its token module from the module's own contract.                    |
+| `make:notification <Name>`    | Writes a notification with one method per channel.                                      |
+| `make:webhook-handler <Name>` | Writes a handler for one webhook source.                                                |
+| `routes`                      | Prints every route with its capability and rate-limit bucket.                           |
+| `down`                        | Puts the application in maintenance mode.                                               |
+| `check [checks...]`           | Runs the convention checks, then the lint rules.                                        |
+| `sync`                        | Rewrites the kernel schema from the installed `@heryjs/core`.                           |
+| `upgrade`                     | Runs `kernel:migrate`, `sync` and `check` after a version bump.                         |
+| `kernel:migrate [paths...]`   | Moves a project made by an older version to the current layout.                         |
+| `module:new <name>`           | Scaffolds a new module under `packages/`.                                               |
+| `module:validate [name]`      | Checks a module against the authoring contract.                                         |
+| `embeddings:backfill <name>`  | Embeds the rows that have no vector yet.                                                |
+| `privacy:replay`              | Runs every journaled erasure again, e.g. after a restore.                               |
 
 ## `hery new <name>`
 
