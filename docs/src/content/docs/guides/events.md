@@ -11,7 +11,7 @@ The events bus is the seam that makes the rule livable. It sits in the kernel, `
 imports: [EventsModule],
 ```
 
-`EventsModule` is **not imported by `src/app.module.ts` today**, in this repository or in a freshly scaffolded project. Add it yourself before injecting `EventDispatcher`, or the injection fails at boot.
+`HeryModule` imports `EventsModule`, but it is not global: add it to the `imports` of the module that injects `EventDispatcher`, or the injection fails at boot.
 
 ## An event is a class, and the class is the subscription key
 

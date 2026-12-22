@@ -3,35 +3,41 @@ title: Project structure
 description: The four layers of a HeryJs project, the import rules between them, and the CI checks that keep them true.
 ---
 
+A project created by `hery new` holds your code and the wiring. The kernel, the CLI and the modules are npm packages it depends on (`@heryjs/core`, `@heryjs/cli`, `@heryjs/<module>`):
+
 ```
 src/
-  app.module.ts          the only place the layers are composed
+  app.module.ts          HeryModule.forRoot(heryConfig, heryModules), plus your own modules
+  hery.modules.ts        the contracts of the installed modules, written by hery install
+  main.ts  create-app.ts
   functional/            business domains
-    blog-post/
-  technical/             the kernel — always present
-    auth/  capabilities/  teams/  tenancy/  prisma/  errors/  http/
-    audit/  config/  dev-only/  exposition/  feature-flags/
-    introspection/  jobs/  logging/  monitoring/  notifications/
-    prune/  scheduler/  search/  seeders/  signal/  tracing/
-    validation/
-  modules/               optional — installed by hery install, removable
-    impersonation/  live/  mail/  storage/  stream/  webhooks/
-  devtools/              never ships to production
-    inspector/  pipeline/  testing/
-cli/                     the generator
-  hery.ts  commands/  lib/
-admin/                   the Astro admin panel (its own workspace)
+  devtools/              testing/ and test-support.ts, which boot this project's AppModule
+hery.config.ts           declares the modules to wire, and their configuration
 blueprints/              one-time generator input, created by hery create:blueprint
-packages/                the authoring half of every module, copied into src/modules/
 prisma/
   schema/                the schema, one folder Prisma reads as one file
-    _hery/core.prisma    the kernel's models, generators and datasource
+    _hery/core.prisma    the kernel's models, rewritten from @heryjs/core by hery sync
     <module>.prisma      one per installed module that owns models
     app.prisma           the project's own models, written by hery generate
-  migrations/
+test/
+admin/                   the Astro admin panel, once admin-astro is installed
 ```
 
-Four layers under `src/`, split by **lifecycle rather than by theme**: whether a piece of code is always present, optional, business-specific, or dev-only. Each has one rule about who may import it, and the rules are not documentation — they are dependency-cruiser rules that fail CI.
+The HeryJs repository itself also holds what those packages are built from:
+
+```
+src/technical/           the kernel, published as @heryjs/core
+src/devtools/            inspector, pipeline, dev dashboard, conventions, testing
+src/hery/                HeryModule, the kernel composition a project imports
+packages/core/           the @heryjs/core package
+packages/cli/            the hery CLI, published as @heryjs/cli
+packages/<module>/       one package per module
+examples/                a reference resource and a community module
+admin/                   the admin-astro runtime, installed in this repository
+docs/                    this site
+```
+
+The code is split by **lifecycle rather than by theme**: whether it is always present, optional, business-specific, or dev-only. Each layer has one rule about who may import it, and the rules are not documentation — they are dependency-cruiser rules that fail CI.
 
 ## `functional/` — one folder per business domain
 
@@ -41,34 +47,34 @@ That constraint is what makes the layout predictable enough to generate into, an
 
 ## `technical/` — the kernel
 
-Everything a resource needs but does not own itself: the capabilities engine, teams, the tenant-scoped Prisma client, the domain exception hierarchy and its filter, the response envelope, the session guard, the search contract.
+Everything a resource needs but does not own itself: the capabilities engine, teams, the tenant-scoped Prisma client, the domain exception hierarchy and its filter, the response envelope, the session guard, the search contract. A project receives it as `@heryjs/core` and imports its public entries, such as `@heryjs/core/capabilities`.
 
 The kernel is **never optional**, and that is the property its rules protect. It must not depend on `functional/`, or it would stop being reusable. It must not depend on `modules/`, or it would stop being _removable_ — uninstalling a module would break the kernel underneath it.
 
-## `modules/` — the optional layer
+## Modules — the optional layer
 
-Code that arrives through `hery install` and can be taken out again: `impersonation`, `live`, `mail`, `storage`, `stream`, `webhooks`. Two rules keep "optional" honest.
+Code that arrives through `hery install` and can be taken out again. A module installed from `node_modules` runs from its package; in a checkout of the framework, where the module is a workspace, `hery install` copies its runtime into `src/modules/<name>`. Two rules keep "optional" honest.
 
-**No module imports another module.** Otherwise uninstalling one would break the other, and "optional" would only hold for whichever module happened to be last in the dependency order. Shared logic goes to `technical/`.
+**No module imports another module.** Otherwise uninstalling one would break the other. Shared logic goes to the kernel. `notifier`, a facade over mail, SMS and push, is the one declared exception.
 
-**Only `src/app.module.ts` composes the kernel and the modules.** Nothing under `technical/` reaches into `modules/`; the wiring lives in exactly one file. This is why every installer finishes by telling you to import its module class into `app.module.ts` yourself rather than patching it for you — the composition point is yours.
+**The kernel never imports a module.** `HeryModule.forRoot` reads the `modules` of `hery.config.ts` and matches them with the contracts listed in `src/hery.modules.ts`. `src/app.module.ts` does not name them. See [The module system](../guides/modules/).
 
 ## `devtools/` — never ships to production
 
-The request inspector and the test helpers. One rule, and it is absolute: nothing under `technical/`, `functional/` or `modules/` may import from `devtools/` — **except a spec file**, which is the entire reason a `testing/` folder lives in there.
+The request inspector, the dev dashboard and the test helpers. One rule: nothing under `technical/`, `functional/` or `modules/` may import from `devtools/` — **except a spec file**, which is the reason a `testing/` folder lives in there.
 
 This replaced a grep. "Must not reach production" used to be approximated by a script scanning controllers for a hand-rolled `NODE_ENV === 'production'` check. It is now a structural property: a production import path into a dev tool is a build failure, whatever the code looks like.
 
-`app.module.ts` sits outside that rule's scope on purpose, since it is the file that composes everything.
+The composition files, `app.module.ts` and `src/hery/`, sit outside that rule's scope on purpose.
 
-## `cli/` — the generator
+## The CLI
 
-The `hery` CLI is a separate, self-contained tool that reads a blueprint and writes files into `src/functional/`. It is not part of the running application: it never ships to production, and nothing in `src/` depends on it.
+The `hery` CLI reads a blueprint and writes files into `src/functional/`. It is not part of the running application: a project depends on `@heryjs/cli` as a tool, and nothing in `src/` imports it.
 
 ## `pnpm-workspace.yaml` — the 24-hour install cooldown
 
-`hery new` copies this file verbatim, and it carries one setting worth knowing
-about before it surprises you:
+`hery new` copies this file, minus the `admin` and `docs` workspace entries, and
+it carries one setting worth knowing about before it surprises you:
 
 ```yaml
 minimumReleaseAge: 1440
@@ -94,6 +100,8 @@ there — which is what it was until this section existed.
 
 Generated code belongs to you, which means the generator's guarantees expire the moment you edit it. Structural rules and standalone linters stand in for them.
 
+In a project, `pnpm hery check` runs the convention checks `@heryjs/core` ships, then the `hery lint` rules. The list below is what this repository runs on itself.
+
 `pnpm arch:check` runs dependency-cruiser over `src/`:
 
 | Rule                              | What it forbids                                                     |
@@ -101,7 +109,7 @@ Generated code belongs to you, which means the generator's guarantees expire the
 | `no-cross-domain-imports`         | one `functional/` domain importing another                          |
 | `no-infrastructure-to-functional` | `technical/`, `modules/` or `devtools/` importing a business domain |
 | `no-kernel-to-module`             | `technical/` importing `modules/`                                   |
-| `no-cross-module-imports`         | one module importing another                                        |
+| `no-cross-module-imports`         | one module importing another, `notifier` excepted                   |
 | `no-production-to-devtools`       | anything but a spec reaching into `devtools/`                       |
 | `no-circular`                     | circular dependencies anywhere                                      |
 
@@ -114,7 +122,7 @@ Alongside them, each its own CI step:
 - `pnpm lint:subject` — every capability subject comes from `subjectOf(user)`.
 - `pnpm lint:pagination` — every collection route the framework writes itself (`technical/`, `devtools/`, `modules/`, the module packages) pages through `parsePageQuery`/`okPage`, or declares `@UnpaginatedRoute('<why>')`. A generated resource is out of scope: its blueprint decides.
 - `pnpm lint:dev-guard` — no controller hand-rolls its own production check instead of using `DevOnlyGuard`.
-- `pnpm lint:module-drift` — a module exists twice, authored under `packages/<name>/src/runtime` and installed where its own `module.ts` copies it to, and this repository keeps both. The check compares them file by file and fails when they stop saying the same thing, in either direction: a file edited on one side only, or one that exists here and would never reach a project installing the module. A module's own spec is the one exemption, named in the script.
+- `pnpm lint:module-drift` — every installed copy of a module's runtime must say the same thing as `packages/<name>/src/runtime`, in either direction. In this repository the installed copy is `admin/`; `src/modules/` holds only integration specs, which have no authored counterpart.
 - `pnpm lint:coverage` — a meta-check that every top-level directory is reached by _some_ linter, so a newly added folder cannot quietly escape all of them. Two roots are allow-listed (`docs`, which ships its own toolchain, and `packages/admin-astro/src/runtime`, the admin template whose copy is only verified for real once `hery install` writes it into `admin/`), plus two file types read by the tools that own them (`.cjs`, `.mjs`) — the script describes that list as recorded debt rather than a licence.
 
 All of this exists so the structure above is still true after months of hand-editing generated code, not just on day one.

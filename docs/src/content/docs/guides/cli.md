@@ -3,71 +3,37 @@ title: The hery CLI
 description: Every hery command — generating resources, installing modules, and the tools around them.
 ---
 
-The `hery` CLI is the only thing in this project that reads a blueprint. It is a build-time tool, not a runtime dependency of the generated application.
+The `hery` CLI is the only thing in this project that reads a blueprint. It is a build-time tool: a project depends on it as `@heryjs/cli`, and the running application never imports it.
 
-| Command                      | What it does                                                                            |
-| ---------------------------- | --------------------------------------------------------------------------------------- |
-| `new <name>`                 | Scaffolds a fresh HeryJs project in its own directory.                                  |
-| `create:blueprint <Name>`    | Writes a blueprint from prompts or defaults.                                            |
-| `generate <Name>`            | Writes a full resource from that blueprint.                                             |
-| `migrate --name <name>`      | Runs `prisma migrate dev`, then emits and applies any missing row-level policy.         |
-| `migrate:status`             | Lists every migration as applied, pending, failed or missing.                           |
-| `migrate:down`               | Prints the SQL that reverts the last migration.                                         |
-| `migrate:fresh`              | Drops everything and replays the history. Refuses in production.                        |
-| `db:seed`                    | Runs `prisma/seed.ts`; `--fresh` resets first.                                          |
-| `db:diff`                    | Prints the SQL that would bring the database to `prisma/schema/`.                       |
-| `db:branch <action> [name]`  | Creates, drops or lists throwaway copies of the database.                               |
-| `db:backup`                  | Dumps the database with `pg_dump`, keeping the newest N dumps.                          |
-| `db:backups`                 | Lists the dumps of this database.                                                       |
-| `db:restore <file>`          | Restores a dump; refuses a database that has data without `--force`.                    |
-| `install [modules...]`       | Installs optional modules.                                                              |
-| `uninstall <module>`         | Removes a module and reverses what installing it did.                                   |
-| `make:mail <Name>`           | Writes a `Mailable` into `src/functional/<domain>`.                                     |
-| `make:export <Name>`         | Writes an `Exportable` into `src/functional/<domain>`.                                  |
-| `make:job <Name>`            | Writes a queued job, its name and its retry policy.                                     |
-| `make:listener <Name>`       | Writes an event listener.                                                               |
-| `make:scheduled-task <Name>` | Writes a cron task that records its runs.                                               |
-| `module:list`                | Lists the modules available to install.                                                 |
-| `module:monitoring`          | Scaffolds Prometheus, Grafana and Loki.                                                 |
-| `search:reindex <Name>`      | Rebuilds a resource's search index from Postgres.                                       |
-| `openapi`                    | Emits an OpenAPI 3.1 document from every routed blueprint.                              |
-| `openapi:client`             | Emits a typed TypeScript client from the same blueprints.                               |
-| `secrets:key`                | Prints a new 32-byte key for `SECRETS_KEYS`.                                            |
-| `secrets:rotate`             | Re-encrypts every encrypted column to the active key.                                   |
-| `expose:list`                | Prints the catalog of `@ExposeAction`s.                                                 |
-| `expose:run <action>`        | Runs one exposed action, `--param name=value` per field.                                |
-| `up`                         | Checks that local dependencies are ready.                                               |
-| `doctor`                     | One command for environment, config and infra together.                                 |
-| `env pull`                   | Writes the resolved variables into `.env`.                                              |
-| `env run -- <command>`       | Runs a command with the resolved variables injected.                                    |
-| `lint`                       | Scores the project against conventions eslint and the architecture linter do not reach. |
-| `console`                    | Boots the app into a REPL.                                                              |
-| `hosts`                      | Adds the local hostname to your hosts file.                                             |
-| `mcp:serve`                  | A read-only MCP server over stdio.                                                      |
 | Command                       | What it does                                                                            |
 | ----------------------------- | --------------------------------------------------------------------------------------- |
 | `new <name>`                  | Scaffolds a fresh HeryJs project in its own directory.                                  |
 | `create:blueprint <Name>`     | Writes a blueprint from prompts or defaults.                                            |
 | `generate <Name>`             | Writes a full resource from that blueprint.                                             |
 | `migrate --name <name>`       | Runs `prisma migrate dev`, then emits and applies any missing row-level policy.         |
+| `migrate:status`              | Lists every migration as applied, pending, failed or missing.                           |
+| `migrate:down`                | Prints the SQL that reverts the last migration.                                         |
+| `migrate:fresh`               | Drops everything and replays the history. Refuses in production.                        |
+| `db:seed`                     | Runs `prisma/seed.ts`; `--fresh` resets first.                                          |
+| `db:diff`                     | Prints the SQL that would bring the database to `prisma/schema/`.                       |
+| `db:branch <action> [name]`   | Creates, drops or lists throwaway copies of the database.                               |
+| `db:backup`                   | Dumps the database with `pg_dump`, keeping the newest N dumps.                          |
+| `db:backups`                  | Lists the dumps of this database.                                                       |
+| `db:restore <file>`           | Restores a dump; refuses a database that has data without `--force`.                    |
 | `install [modules...]`        | Installs optional modules.                                                              |
-| `uninstall <module>`          | Removes a module and reverses what installing it did.                                   |
+| `uninstall <module>`          | Removes a module, leaving the patched files and the migration to you.                   |
 | `make:mail <Name>`            | Writes a `Mailable` into `src/functional/<domain>`.                                     |
 | `make:export <Name>`          | Writes an `Exportable` into `src/functional/<domain>`.                                  |
 | `make:job <Name>`             | Writes a queued job, its name and its retry policy.                                     |
 | `make:listener <Name>`        | Writes an event listener.                                                               |
 | `make:scheduled-task <Name>`  | Writes a cron task that records its runs.                                               |
-| `make:policy <Name>`          | Writes a capability policy, admin only until you say otherwise.                         |
-| `make:seeder <Name>`          | Writes a seeder exposed to `expose:run` and the mine, dev and test only.                |
-| `make:driver <module> <Name>` | Writes a driver and its token module from the module's own contract.                    |
-| `make:notification <Name>`    | Writes a notification with one method per channel.                                      |
-| `make:webhook-handler <Name>` | Writes a handler for one webhook source.                                                |
-| `routes`                      | Prints every route with its capability and rate-limit bucket.                           |
 | `module:list`                 | Lists the modules available to install.                                                 |
 | `module:monitoring`           | Scaffolds Prometheus, Grafana and Loki.                                                 |
 | `search:reindex <Name>`       | Rebuilds a resource's search index from Postgres.                                       |
 | `openapi`                     | Emits an OpenAPI 3.1 document from every routed blueprint.                              |
 | `openapi:client`              | Emits a typed TypeScript client from the same blueprints.                               |
+| `secrets:key`                 | Prints a new 32-byte key for `SECRETS_KEYS`.                                            |
+| `secrets:rotate`              | Re-encrypts every encrypted column to the active key.                                   |
 | `expose:list`                 | Prints the catalog of `@ExposeAction`s.                                                 |
 | `expose:run <action>`         | Runs one exposed action, `--param name=value` per field.                                |
 | `up`                          | Checks that local dependencies are ready.                                               |
@@ -78,10 +44,25 @@ The `hery` CLI is the only thing in this project that reads a blueprint. It is a
 | `console`                     | Boots the app into a REPL.                                                              |
 | `hosts`                       | Adds the local hostname to your hosts file.                                             |
 | `mcp:serve`                   | A read-only MCP server over stdio.                                                      |
+| `make:policy <Name>`          | Writes a capability policy, admin only until you say otherwise.                         |
+| `make:seeder <Name>`          | Writes a seeder exposed to `expose:run` and the mine, dev and test only.                |
+| `make:driver <module> <Name>` | Writes a driver and its token module from the module's own contract.                    |
+| `make:notification <Name>`    | Writes a notification with one method per channel.                                      |
+| `make:webhook-handler <Name>` | Writes a handler for one webhook source.                                                |
+| `routes`                      | Prints every route with its capability and rate-limit bucket.                           |
+| `down`                        | Puts the application in maintenance mode.                                               |
+| `check [checks...]`           | Runs the convention checks, then the lint rules.                                        |
+| `sync`                        | Rewrites the kernel schema from the installed `@heryjs/core`.                           |
+| `upgrade`                     | Runs `kernel:migrate`, `sync` and `check` after a version bump.                         |
+| `kernel:migrate [paths...]`   | Moves a project made by an older version to the current layout.                         |
+| `module:new <name>`           | Scaffolds a new module under `packages/`.                                               |
+| `module:validate [name]`      | Checks a module against the authoring contract.                                         |
+| `embeddings:backfill <name>`  | Embeds the rows that have no vector yet.                                                |
+| `privacy:replay`              | Runs every journaled erasure again, e.g. after a restore.                               |
 
 ## `hery new <name>`
 
-Scaffolds a fresh HeryJs project in `./<name>`: the CLI, every module's authoring package, the kernel (`technical/`), the always-on DX tools (`devtools/`), the modules wired in by default, and a rewritten `package.json`. It then runs `git init` and commits the result, and prints the commands to take from there:
+Scaffolds a fresh HeryJs project in `./<name>`: the application files, the schema, the test support, and a rewritten `package.json` that depends on `@heryjs/core`, `@heryjs/cli` and the modules the kernel needs. No kernel, CLI or module source is copied. It then runs `git init` and commits the result, and prints the commands to take from there:
 
 ```bash
 pnpm dlx heryjs new my-app
@@ -93,7 +74,7 @@ pnpm hery migrate --name init
 pnpm start:dev
 ```
 
-`heryjs` is the published package and `new` is the only command it carries — the rest of the CLI reads the project around it, so it travels into the project rather than being installed globally. From inside `my-app` every command is `pnpm hery`, at the version that project was created with.
+`heryjs` is the published package and `new` is the only command it carries — the rest of the CLI reads the project around it, so it is a dependency of the project (`@heryjs/cli`) rather than a global install. From inside `my-app` every command is `pnpm hery`, at the version the project installed.
 
 `hery up --start` rather than `docker compose up -d`: the compose services publish ports Docker assigns, so several projects can run at once, and `up --start` writes the ones it got back into `.env`. Bringing compose up by hand leaves `.env` pointing at ports nothing listens on.
 
@@ -123,7 +104,7 @@ Every run also (re)writes `blueprints/schema.json` — a JSON Schema generated s
 
 ## `hery generate <Name|path>`
 
-Reads the blueprint and writes ten files into `src/functional/<name>/`. See [What gets generated](../guides/generated-files/) for what each one owns.
+Reads the blueprint and writes eleven files (plus a personal-data file when the resource holds some) into `src/functional/<name>/`. See [What gets generated](../guides/generated-files/) for what each one owns.
 
 The argument is a name resolved under `blueprints/`, or a path to a YAML file if you would rather keep a blueprint next to whatever it produced:
 
@@ -132,7 +113,7 @@ pnpm hery generate Task
 pnpm hery generate examples/blog-post.yaml
 ```
 
-It also patches `prisma/schema/` (the new model in `app.prisma`, its inverse relation on `User` in `_hery/core.prisma`), `prisma.client.ts` (adding the model to the tenant-scoped set) and `audit-log.ts` (adding it to the audited set), then prints the two manual steps it deliberately does not take for you: importing the module into `src/app.module.ts`, and running the migration.
+It also patches `prisma/schema/` (the new model in `app.prisma`, its inverse relation on `User`, and on `Team` for a team-owned resource), then prints the two manual steps it deliberately does not take for you: importing the module into `src/app.module.ts`, and running the migration.
 
 - `--force` overwrites an existing resource directory. Without it, `generate` refuses rather than clobbering code you own.
 - `--graphql`, `--mcp`, `--live`, `--stream` each add one more file, wiring the resource into the corresponding module. They require that module to be installed; the flag does not check.
@@ -143,7 +124,7 @@ Runs `prisma migrate dev`, then does the second half `generate` deliberately lef
 
 ## `hery install [modules...]`
 
-Installs optional modules à la carte or, with `--all`, the full package. `hery module:list` prints what is available. See [The module system](../guides/modules/).
+Installs optional modules à la carte or, with `--all`, every module `hery module:list` shows. `hery module:list` prints what is available. See [The module system](../guides/modules/).
 
 ```bash
 pnpm hery install storage mail
@@ -200,7 +181,7 @@ pnpm hery make:webhook-handler StripeWebhookHandler
 
 - a **policy** is `adminAbility` under a name, so a route cannot be guarded by a rule nobody wrote down.
 - a **seeder** is bounded (`max: 500`) and restricted to `development` and `test`, the same two rules `agency.seed` carries.
-- a **driver** is read from `src/technical/<module>/<module>-driver.ts` rather than from a table in the CLI: every method of the contract becomes a stub that rejects with "not implemented", so an unfinished driver fails loudly instead of pretending to send. It also writes the `@Global()` module that provides the `driverToken(<module>, <name>)` the registry resolves.
+- a **driver** is read from `src/technical/<module>/<module>-driver.ts`, so the command works where the kernel sources are, rather than from a table in the CLI: every method of the contract becomes a stub that rejects with "not implemented", so an unfinished driver fails loudly instead of pretending to send. It also writes the `@Global()` module that provides the `driverToken(<module>, <name>)` the registry resolves.
 - a **notification** declares what it says per channel; delete the channels it has nothing to say on.
 - a **webhook handler** names its `source` and registers itself with the webhook processor, which hands it every event for that source inside the event's tenant, before the admin notification goes out. A handler that throws fails the job, so the event is retried rather than marked processed.
 
@@ -257,7 +238,7 @@ allowed.
 
 ## `hery uninstall <module>`
 
-Removes the module's own npm dependencies (`pnpm remove`) and prints the rest of what to clean up by hand — the runtime files it copied in and the kernel files it patched. It only automates what is safe to automate outright: your own edits to those files since installing are exactly what "own your code" says the tool must never guess about and silently revert. Run `hery module:list` to see what's installed. See [The module system](../guides/modules/).
+Removes the module's npm dependencies, its `hery.config.ts` entry, its Prisma models and fields, and a copied runtime that is unchanged since installing, then prints what is left to do by hand. A modified copy stops the command before anything is removed. See [The module system](../guides/modules/).
 
 ## `hery search:reindex <Name>`
 

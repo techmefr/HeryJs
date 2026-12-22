@@ -1,0 +1,15 @@
+meta {
+  name: Sessions
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/auth/sessions
+  body: none
+  auth: none
+}
+
+headers {
+  Authorization: Bearer {{token}}
+}

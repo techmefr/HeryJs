@@ -68,10 +68,10 @@ The TOTP secret itself has to be recoverable to compute codes, so it is encrypte
 
 ## Installing
 
-The module adds four tenant-scoped tables and patches `prisma.client.ts` to register them with the tenant boundary, so a fresh install needs a migration:
+The module adds four models annotated `/// @hery.tenantScoped`, which puts them inside the tenant boundary, and the matching relations on `User`, so a fresh install needs a migration:
 
 ```bash
 pnpm hery migrate --name add_two_factor
 ```
 
-Then import `TwoFactorModule` into `src/app.module.ts`, set `TWO_FACTOR_ENCRYPTION_KEY`, and add `TwoFactorGuard` to the routes that must wait for the second factor.
+`hery install` declares the module in `hery.config.ts`. Then set `TWO_FACTOR_ENCRYPTION_KEY`, and add `TwoFactorGuard` to the routes that must wait for the second factor.

@@ -3,7 +3,7 @@ title: What gets generated
 description: A tour of every file hery generate writes for a single resource, and what each one owns.
 ---
 
-Running `hery generate Task` writes ten files into `src/functional/task/`. Each one owns exactly one concern, and each one is plain NestJS you edit afterwards like anything else.
+Running `hery generate Task` writes eleven files (plus a personal-data file when the resource holds some) into `src/functional/task/`. Each one owns exactly one concern, and each one is plain NestJS you edit afterwards like anything else.
 
 ## `task.dto.ts`
 

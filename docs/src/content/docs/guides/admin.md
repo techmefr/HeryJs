@@ -44,7 +44,7 @@ export interface DescribedController {
 }
 ```
 
-`capability` is the name of the policy function bound by `@Capability`, so the answer records not just that a route exists but which decision guards it. A route with no `@Capability` reports none — which for the kernel's own endpoints means they are gated at the controller level instead.
+`capability` is the name of the policy function bound by `@Capability`, so the answer records not just that a route exists but which decision guards it. A route with no `@Capability` reports none: such a route is declared with `@PublicRoute` and its reason, which `lint:capabilities` enforces.
 
 ### It reflects the container, not the filesystem
 
@@ -68,7 +68,7 @@ Astro on port 4322, in its own pnpm workspace. Statically built on purpose: ever
 
 An Audit page browses and filters the audit trail, exports a range as CSV or JSON lines, verifies the hash chain and manages the [streaming sinks](../guides/security/#exporting-verifying-and-streaming-the-trail).
 
-Fourteen pages. An overview counting controllers, routes and how many sit behind a capability; a browse page rendering one plain route as a table; a resource page managing a generated resource; a login form; the [Pipeline](../guides/debugging/) page, one card per traced request with the blocked step outlined; a [Dev dashboard](../guides/dev-dashboard/) page, the persisted requests, slow queries, N+1 findings, jobs, messages and exceptions of your tenant, one tab per kind; a [Prune](../guides/prune/#the-admin-page) page, one row per configured model with a button that triggers a run; and a [Backups](../guides/backups/#from-the-admin-panel) page to create, download and restore dumps and edit their schedule. The Privacy routes also use the contract (a Compliance section and export and erasure actions, see the [GDPR guide](../guides/gdpr/#the-admin-page)). A [Privacy](../guides/gdpr/#the-admin-page) page requests an export of a user and downloads it, asks for an erasure behind a typed confirmation, and lists every request with its status. A [Feature flags](../guides/feature-flags/#editing-at-runtime) page creates a flag, sets its rollout, edits its targeting rules and previews an evaluation. A [Job flows](../guides/jobs/#chains-batches-and-resume) page lists chains and batches with retry, cancel and start. A [Webhooks](../guides/webhooks/#in-the-admin-panel) page manages subscriptions, reads the delivery log and replays dead letters. An [HTTP circuits](../guides/http-client/#seeing-it-and-acting-on-it) page shows one row per called host with open, close and limits. Sign in with any account of your API — it posts to the same `/auth/login` the rest of the world uses and keeps the token in the browser. A [Quotas](/guides/quotas/#managing-it-from-the-admin-panel) page shows every tenant's usage against its limit and edits limits and counters.
+Sixteen pages, the Audit page above included. An overview counting controllers, routes and how many sit behind a capability; a browse page rendering one plain route as a table; a resource page managing a generated resource; a login form; the [Pipeline](../guides/debugging/) page, one card per traced request with the blocked step outlined; a [Dev dashboard](../guides/dev-dashboard/) page, the persisted requests, slow queries, N+1 findings, jobs, messages and exceptions of your tenant, one tab per kind; a [Prune](../guides/prune/#the-admin-page) page, one row per configured model with a button that triggers a run; and a [Backups](../guides/backups/#from-the-admin-panel) page to create, download and restore dumps and edit their schedule. The Privacy routes also use the contract (a Compliance section and export and erasure actions, see the [GDPR guide](../guides/gdpr/#the-admin-page)). A [Privacy](../guides/gdpr/#the-admin-page) page requests an export of a user and downloads it, asks for an erasure behind a typed confirmation, and lists every request with its status. A [Feature flags](../guides/feature-flags/#editing-at-runtime) page creates a flag, sets its rollout, edits its targeting rules and previews an evaluation. A [Job flows](../guides/jobs/#chains-batches-and-resume) page lists chains and batches with retry, cancel and start. A [Webhooks](../guides/webhooks/#in-the-admin-panel) page manages subscriptions, reads the delivery log and replays dead letters. An [HTTP circuits](../guides/http-client/#seeing-it-and-acting-on-it) page shows one row per called host with open, close and limits. Sign in with any account of your API — it posts to the same `/auth/login` the rest of the world uses and keeps the token in the browser. A [Quotas](../guides/quotas/#managing-it-from-the-admin-panel) page shows every tenant's usage against its limit and edits limits and counters. A Storage page browses, uploads and deletes files, and is linked only when the application exposes the [storage](../guides/storage/) routes.
 
 ### Every argument-free GET, and every POST search route, becomes a section
 
@@ -215,17 +215,20 @@ Both sit behind `@AdminStudio()` and admin-only capabilities (`canManageTenantAc
 | `ADMIN_STUDIO_REQUIRE_2FA` | `true` makes a platform operator without an enrolled second factor get 403. |
 | `PLATFORM_OPERATOR_IDS` | Comma separated user ids of the platform operators. Unset, nobody passes `canUseAdminStudio` in production. |
 
-The capability `canUseAdminStudio` is the platform operator in production (`PLATFORM_OPERATOR_IDS`), never a tenant admin. No header, query parameter or client value can switch the checks off.
+In production the capability `canUseAdminStudio` allows the platform operators (`PLATFORM_OPERATOR_IDS`), and a tenant admin as well only when `hery.config.ts` sets `admin.studioAccess: 'tenant-admin'`. No header, query parameter or client value can switch the checks off.
+
 ## Before you deploy any of this
 
 `/introspect` is a map of your application, and the protections on it are worth understanding precisely.
 
-**Unauthenticated callers get nothing** — `SessionGuard` runs first and returns 401 before anything is computed, which the spec asserts.
+**It carries a capability.** The route is behind `@AdminStudio()` and `@Capability(canUseAdminStudio)`, in the `read` rate-limit bucket.
 
-**Any authenticated session gets the whole map.** There is no capability check, no role, no admin flag and no tenant filter on `/introspect`. Combined with an unguarded `POST /auth/register`, that means in a non-production deployment anyone who can sign themselves up can enumerate every controller, route, handler name and capability name in the application — including routes they cannot call.
+**Unauthenticated callers get nothing.** `SessionGuard` answers 401 before anything is computed, which the spec asserts.
 
-**Production protection is a `NODE_ENV` string comparison.** `DevOnlyGuard` 404s when `NODE_ENV === 'production'` and nothing else. A deployment that sets `NODE_ENV=prod`, or forgets it entirely, exposes `/introspect` for real. There is no separate flag to turn it off.
+**Outside production, any signed-in session gets the whole map.** `canUseAdminStudio` allows every authenticated caller there. Combined with an open `POST /auth/register`, anyone who can sign themselves up can enumerate every controller, route, handler name and capability name, including routes they cannot call.
 
-**Guard order leaks existence.** Because `SessionGuard` is declared before `DevOnlyGuard`, an unauthenticated production request to `/introspect` answers 401 rather than the 404 that would make the route look absent. The same ordering applies to `/inspector/requests`, `/scheduler/tasks` and `/seeders`.
+**Production means `NODE_ENV` is exactly `production`.** A deployment that sets `NODE_ENV=prod`, or forgets it, is treated as not being production by the studio, and `ADMIN_STUDIO_ENABLED` is not consulted. This differs from `DevOnlyGuard`, which opens only for the values listed in `devTools.environments`.
+
+**In production the gate comes before authentication.** Without `ADMIN_STUDIO_ENABLED=true`, or from an address outside `ADMIN_STUDIO_ALLOWED_IPS`, an unauthenticated caller gets the same 404 as anyone else.
 
 The admin panel itself is a static bundle, so `PUBLIC_API_URL` is baked into shipped JavaScript, and the session token lives in browser storage readable by any script on the admin origin. Treat the panel as a development tool unless you have deliberately hardened both ends.

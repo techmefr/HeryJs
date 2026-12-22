@@ -1,20 +1,21 @@
 meta {
-  name: Search
+  name: Create Team
   type: http
-  seq: 1
+  seq: 2
 }
 
 post {
-  url: {{baseUrl}}/blog-posts/search
+  url: {{baseUrl}}/teams
   body: json
   auth: none
 }
 
 headers {
   Authorization: Bearer {{token}}
-  x-tenant-id: bruno-local
 }
 
 body:json {
-  {}
+  {
+    "name": "Bruno"
+  }
 }

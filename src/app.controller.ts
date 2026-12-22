@@ -10,7 +10,7 @@ export class AppController {
   @UnpaginatedRoute('one object, not a collection')
   @Get()
   @PublicRoute('service banner: names the framework and nothing about the data')
-  getHello(): string {
-    return this.appService.getHello();
+  getBanner(): string {
+    return this.appService.getBanner();
   }
 }

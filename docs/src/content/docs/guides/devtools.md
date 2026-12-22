@@ -44,7 +44,7 @@ Two consequences: an app restart wipes the history, and with multiple instances 
 
 ### Dev-only, with a caveat worth knowing
 
-The read route is guarded by `SessionGuard` and `DevOnlyGuard`, so it needs a session and it 404s when `NODE_ENV=production`. The guard order matters: `SessionGuard` runs first, so an _unauthenticated_ production call gets a 401 rather than the 404 that would suggest the route does not exist. Authenticated production calls do get the 404.
+The read route is guarded by `SessionGuard` and `DevOnlyGuard`, so it needs a session and it 404s unless `NODE_ENV` is listed in `devTools.environments` (`development` and `test` by default). The guard order matters: `SessionGuard` runs first, so an _unauthenticated_ production call gets a 401 rather than the 404 that would suggest the route does not exist. Authenticated production calls do get the 404.
 
 Note that only the _route_ is gated. The middleware records unconditionally, in every environment.
 

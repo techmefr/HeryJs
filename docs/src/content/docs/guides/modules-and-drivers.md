@@ -222,7 +222,6 @@ export default {
   install(context) {
     context.copyRuntime();
     context.nextSteps([
-      'Import "SmtpMailModule" into src/app.module.ts',
       'Declare it in hery.config.ts under mail.drivers',
       'Set MAIL_SMTP_HOST and MAIL_SMTP_USER in .env',
     ]);
@@ -230,7 +229,7 @@ export default {
 } satisfies ModuleDefinition;
 ```
 
-`dest` pointing at `src/modules/mail` is load-bearing, not cosmetic.
+`dest` pointing at `src/modules/mail` matters where the runtime is copied, in a framework checkout.
 `.dependency-cruiser.cjs` forbids one module importing another, so a driver
 living in `src/modules/mail-smtp` could not import the contract from
 `src/modules/mail` — the rule exists so uninstalling one module cannot break

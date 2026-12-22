@@ -3,11 +3,13 @@ title: The module system
 description: hery install — the optional layer, à la carte or as a full package, and why it never edits your app module.
 ---
 
-The kernel in `technical/` is what every project gets. Everything beyond it — search engines, GraphQL, WebSockets, mail, storage, exports, imports, an outbound HTTP client, webhooks, an admin panel — arrives through `hery install` and lands in `src/modules/`, where it can be removed again.
+The kernel, `@heryjs/core`, is what every project gets. Everything beyond it — search engines, GraphQL, WebSockets, mail, storage, exports, imports, an outbound HTTP client, webhooks, an admin panel — is a module, installed with `hery install` and removed with `hery uninstall`.
 
-A module is an installer, not a dependency. It runs once, writes real files into your project, and disappears. There is no module resident at runtime, no plugin lifecycle, no hook system: the same "generate once, own your code" bargain as `hery generate`, applied to infrastructure instead of resources.
+A module is an npm package. `hery install` adds the dependencies it declares, runs its `install()` once, declares it in the `modules` of `hery.config.ts` and lists its contract in `src/hery.modules.ts`. `HeryModule.forRoot` reads those two and imports the module's Nest module at boot, so `src/app.module.ts` never names it.
 
-The files it writes are held to the same conventions as the kernel, because they were written by the same people: a guard and a policy on every route, tenant scoping, and a paged collection route wherever it exposes one — `lint:pagination` and `lint:capabilities` cover module code exactly as they cover `technical/`. Installing a module is meant to be the whole job: fill in whatever it added to `.env`, run the migration it printed, and it works. Nothing is left as an exercise.
+Where the module's runtime lives depends on where the package is. Installed in `node_modules`, it runs from the package and nothing is copied. In a checkout of the framework, where each module is a workspace under `packages/`, its `src/runtime/` is copied into `src/modules/<name>`.
+
+The official modules are held to the same conventions as the kernel: a guard and a policy on every route, tenant scoping, and a paged collection route wherever one is exposed.
 
 ## Listing and installing
 
@@ -18,7 +20,7 @@ pnpm hery install storage mail graphql     # several
 pnpm hery install --all                    # the full package
 ```
 
-`install` takes a variadic list of module ids. `--all` installs every registered module in registry order — note that it _ignores_ any names given alongside it, and that it will install both search drivers, which is rarely what you want.
+`install` takes a variadic list of module ids. In a project, `module:list` lists the modules found among its dependencies; naming one that is not there yet adds `@heryjs/<name>` first, next to the `@heryjs/core` the project already has. `--all` installs every module `module:list` shows — it _ignores_ any names given alongside it, and in a framework checkout that includes both search drivers, which is rarely what you want.
 
 Running `pnpm hery install` with no arguments prints `nothing to install` and exits 0. An unknown id reports itself and sets a failing exit code, but the other names in the same invocation are still installed.
 
@@ -42,11 +44,24 @@ Running `pnpm hery install` with no arguments prints `nothing to install` and ex
 | `export-pdf`            | An `ExportDriver` writing paginated PDF tables through pdfkit, landing inside `export`.                                               |
 | `import`                | Turn an uploaded file back into records, with a per-row report of what was rejected.                                                  |
 | `http-client`           | Call other people's APIs behind one contract, with a fake driver that cannot reach the network.                                       |
+| `two-factor`            | TOTP two-factor authentication with recovery codes.                                                                                   |
+| `oauth`                 | Social sign-in.                                                                                                                       |
+| `sso`                   | Enterprise single sign-on.                                                                                                            |
+| `scim`                  | SCIM 2.0 provisioning of users and teams, per tenant.                                                                                 |
+| `sse`                   | Server-sent events.                                                                                                                   |
+| `peer`                  | WebRTC signalling.                                                                                                                    |
+| `sms`                   | Outgoing SMS behind a driver registry.                                                                                                |
+| `push`                  | Push notifications behind a driver registry.                                                                                          |
+| `notifier`              | One notification through mail, SMS and push, with per-user preferences.                                                               |
+| `billing`               | Subscription state mirrored from a provider, and a quota guard.                                                                       |
+| `billing-stripe`        | The Stripe driver, landing inside `billing`.                                                                                          |
+| `embeddings`            | The embedding driver vector search needs.                                                                                             |
+| `observe`               | Wires `@nestjs/observe`.                                                                                                              |
 | `admin-astro`           | An admin panel built with Astro, discovering its sections from `GET /introspect`.                                                     |
 | `impersonation`         | Let an admin act as another user, tenant-bounded and audit-logged, via a bearer token for the target.                                 |
 | `webhooks`              | Receive inbound webhooks with HMAC-SHA256 signature verification and run each one through Event, Job, Notification, Audit and Signal. |
 
-Eight of them are modules of their own under `src/modules/`: `live`, `stream`, `mail`, `storage`, `export`, `import`, `http-client`, `webhooks`. Four are **drivers** rather than modules, and land inside the module they extend — `mail-resend` and `mail-smtp` into `src/modules/mail`, `export-xlsx` and `export-pdf` into `src/modules/export` — because a module may not import another module, so a driver living in a folder of its own could never reach the contract it implements. No module lands in `src/technical` or edits a file there (`lint:module-destinations` refuses it): the search drivers, `graphql`, `mcp` and `impersonation` land in `src/modules/<name>` and reach the kernel through `@heryjs/core` — the search drivers register under `searchDriverToken`, the contract the kernel already owns.
+Some entries are **drivers** rather than modules, and share the destination of the module they extend — `mail-resend` and `mail-smtp` that of `mail`, `export-xlsx` and `export-pdf` that of `export`, `billing-stripe` that of `billing` — because a module may not import another module. No module lands in `src/technical` or edits a file there (`lint:module-destinations` refuses it): each reaches the kernel through `@heryjs/core`.
 
 That split is one convention, not a per-module accident. [Modules and drivers](../guides/modules-and-drivers/) is the whole shape, and every module above follows it.
 
@@ -54,17 +69,15 @@ That split is one convention, not a per-module accident. [Modules and drivers](.
 
 ## Two channels, discovered rather than hardcoded
 
-Every module above is **official** — it lives in this repository's own `packages/` directory. `module:list` labels each entry with its channel:
+Every module above is **official** — it lives in the HeryJs repository's `packages/` directory. `module:list` labels each entry with its channel:
 
 ```
 admin-astro [official] - Add an admin panel built with Astro...
 ```
 
-Discovery walks `packages/*` at startup and requires whatever `src/module.ts` it finds there — there is no barrel file listing packages by hand, so a new official module needs nothing beyond its own folder to show up.
+In a checkout of the framework, discovery walks `packages/*` and requires whatever `src/module.ts` it finds there — there is no barrel file listing packages by hand. A project has no `packages/` of its own: it finds modules among its declared dependencies.
 
-Because this repository installs the modules it exercises into itself, those exist twice: authored under `packages/<name>/src/runtime`, installed where that module's own `module.ts` copies it to. `pnpm lint:module-drift` compares the two and fails when they diverge — a fix applied to the copy that runs here and not to the copy a project would install is a fix nobody else gets, and the whole gate stayed green through it until this check existed. The runtime file is written against the kernel through a `#kernel/` specifier, rewritten to the app's own `#technical/` on the way in, which is the only difference between the two copies.
-
-The **community** channel is the same mechanism turned outward: any npm package a project installs is a module once it adds a `heryjs.module: true` marker to its own `package.json` and default-exports a definition. `hery module:list` and `hery install` scan the project's declared dependencies for that marker and read the export of whichever ones carry it — there is no separate registry to submit to and nothing HeryJs curates on that side; the convention itself is the whole channel.
+The **community** channel is that same scan: any npm package a project depends on is a module once it adds a `heryjs.module: true` marker to its own `package.json` and default-exports a definition. There is no registry to submit to.
 
 A package that carries the marker but exports the wrong shape is **reported**, not skipped:
 
@@ -191,96 +204,80 @@ It is deliberate. The contract used to be a `registerModule()` call into a modul
 
 ## The official modules are packages too
 
-The official modules in this repository are published as `@heryjs/<name>`, versioned with the kernel:
+The official modules are published as `@heryjs/<name>`, versioned with the kernel:
 
 ```bash
-pnpm add @heryjs/storage
 pnpm hery install storage
 ```
 
-The npm name is not what you install. `hery install` takes the name in the definition, so `@heryjs/storage` and a fork of it published under another id are both `storage` — which is also how a fork can replace the official one without the project's scripts changing.
-
-That does make one collision easy to reach. A project scaffolded by `hery new` already carries every official module as a workspace, so adding one from npm gives you two modules answering to one name, and the loader says so rather than picking quietly:
+The npm name is not what you type. `hery install` takes the name in the definition, so `@heryjs/storage` and a fork of it published under another id are both `storage`. When two modules answer to one name, the loader says which one wins rather than picking quietly:
 
 ```
 ! two modules are named "storage" — the official one wins, and the other is
   unreachable by that name
 ```
 
-Remove the workspace copy you are not using. Keeping both means the name resolves to whichever channel the loader read first, which is not a thing to build on.
-
 ## `install()` cannot touch the filesystem itself
 
 A module never imports `node:fs`. Every write goes through the context it is handed, which is what makes idempotence, the skip logging and the record of what was touched hold for **every** module rather than for the ones whose author remembered them:
 
-|                                         |                                                                                                   |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `copyRuntime()`                         | copies `src/runtime/` to `dest`, rewriting `#kernel/` on the way, skipping any file already there |
-| `copyPackageFile(name)`                 | copies a file from the package root into the project, skipping one already there                  |
-| `addPrismaModels(models)`               | writes the models it owns to `prisma/schema/<module>.prisma`                                      |
-| `addModelFields(model, fields)`         | adds columns to a Prisma model the module does not own                                            |
-| `chainScript(script, command)`          | appends a command to one of the root `package.json` scripts                                       |
-| `addWorkspace(directory)`               | declares a directory in `pnpm-workspace.yaml`                                                     |
-| `patchExactStrings(file, pairs, guard)` | exact-match replacements in a kernel file the module extends                                      |
-| `nextSteps(steps)`                      | the closing numbered list                                                                         |
-| `touched`                               | every path this install wrote, in order                                                           |
+|                                         |                                                                                                  |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `copyRuntime()`                         | copies `src/runtime/` to `dest` unless the package is in `node_modules`, skipping existing files |
+| `copyPackageFile(name)`                 | copies a file from the package root into the project, skipping one already there                 |
+| `addPrismaModels(models)`               | writes the models it owns to `prisma/schema/<module>.prisma`                                     |
+| `addModelFields(model, fields)`         | adds columns to a Prisma model the module does not own                                           |
+| `chainScript(script, command)`          | appends a command to one of the root `package.json` scripts                                      |
+| `addWorkspace(directory)`               | declares a directory in `pnpm-workspace.yaml`                                                    |
+| `patchExactStrings(file, pairs, guard)` | exact-match replacements in a kernel file the module extends                                     |
+| `nextSteps(steps)`                      | the closing numbered list                                                                        |
+| `touched`                               | every path this install wrote, in order                                                          |
 
 A file that does not exist is skipped rather than created: every one of these callers extends something the project already owns, so a missing file means the project is not shaped the way the module expected, and inventing it would be worse than saying so.
 
-Every write is one named operation, and each intent has exactly one of them. The four that target a file the project always has in the same place — the Prisma schema, the root manifest, the workspace file — take no path at all: the operation says which file it means, so two modules cannot spell that path differently, and the patch check below knows what to look for without being told. And none of them takes a callback receiving the file's source and returning a new one: what a module writes has to be readable without running it. `patchExactStrings` is the one that stays general, for the kernel files a module extends, and it is declarative in the same way — pairs of exact strings, plus the guard that makes a second install a no-op.
+Every write is one named operation, and each intent has exactly one of them. The four that target a file the project always has in the same place — the Prisma schema, the root manifest, the workspace file — take no path at all: the operation says which file it means, so two modules cannot spell that path differently, and the patch check below knows what to look for without being told. And none of them takes a callback receiving the file's source and returning a new one: what a module writes has to be readable without running it. `patchExactStrings` is the one that stays general, for the files a module extends, and it is declarative in the same way — pairs of exact strings, plus the guard that makes a second install a no-op.
 
 ### A patch that stops applying is a silent failure
 
 `patchExactStrings` throws when it cannot find its search text — but only on a project that has not been patched yet. Once the guard is in the file, the whole patch is skipped as already applied, so a kernel refactor that moves the anchored text turns the patch into a no-op that reports success. In this repository that is exactly how one module went on installing a value the kernel had stopped reading.
 
-`pnpm run lint:module-patches` closes that: it runs each installed module's `install()` against a context that writes nothing and only records what it would patch, then checks the project still holds every mark — each replacement of an exact patch, the name of every model appended, the chained command, the workspace entry, the field name of a Prisma patch. Either the module patches what the kernel says now, or the kernel keeps what the module extends; a skipped patch is not a third option.
+`pnpm run lint:module-patches` closes that: it runs each installed module's `install()` against a context that writes nothing and only records what it would patch, then checks the project still holds every mark. No official module uses `patchExactStrings` today.
 
-It is part of `lint:conventions`, and so of CI, alongside `lint:module-drift` — which compares the two copies of a module's runtime and cannot see a patched kernel file, since that file is a copy of nothing.
+It is part of `lint:conventions`, and so of CI, alongside `lint:module-drift`, which compares the two copies of a module's runtime.
 
 ## Installing is idempotent, per file
 
-Every module guards each file it writes:
+Every copied file is guarded:
 
 ```
 src/modules/storage/storage.module.ts already exists, skipping.
 ```
 
-Nothing is overwritten and nothing is re-templated, so a file you have edited by hand survives a re-install untouched. `install --force` does not change this: it overrides the compatibility refusal above and nothing else, so there is no way to make `install` overwrite a file, unlike `generate`.
+Nothing is overwritten and nothing is re-templated, so a file you have edited by hand survives a re-install untouched. `install --force` does not change this: it overrides the compatibility refusal above and nothing else.
 
-The modules that patch an existing file guard on content rather than existence: `mail` skips if `prisma/schema/` already declares `model MailLog`, `webhooks` skips the same file if it already has `model WebhookEndpoint`, `admin-astro` skips if `pnpm-workspace.yaml` already lists `admin`, and `impersonation` skips each of its six kernel-file patches independently, once its own marker is already there.
+Schema and manifest writes guard on content: models already declared, fields already present, a workspace already listed or a command already chained are skipped. A module already declared in `hery.config.ts` or `src/hery.modules.ts` is left as it is.
 
-Be aware of what this does _not_ give you. There is no record anywhere of which modules are installed — no manifest, no marker in `package.json`. "Installed" is inferred one file at a time, at write time.
+The record of what is installed is the `modules` of `hery.config.ts`.
 
-## `hery uninstall` removes what is safe to automate, and nothing else
+## `hery uninstall`
 
 ```bash
 pnpm hery uninstall storage
 ```
 
-`install()` copies runtime files and patches a handful of kernel files, both of which become code the project owns from that point on — possibly edited since. Reversing either automatically would mean guessing whether what is on disk still matches what was generated, the same silent-rewrite risk "own your code" rules out everywhere else. So `uninstall` only automates the one part that is unambiguous: removing the module's own npm dependencies. Everything else — the import in `src/app.module.ts`, the copied or patched files, a Prisma migration to drop whatever it added — comes back as an explicit numbered list, the same shape `install()` itself prints for its next steps. The layering rules are what make finishing that list a bounded job rather than an archaeology exercise.
+It removes the module's npm dependencies, its `hery.config.ts` entry and contract, any import of it in `src/app.module.ts`, its own schema file, the fields it added to models it does not own, and, for a module run from `node_modules`, its package. A copied runtime is deleted only when it is unchanged since `hery install`; otherwise nothing is uninstalled and the modified files are listed. What is left to you is reviewing patched kernel files and writing the migration that drops the tables and columns.
 
-One consequence of the unconditional dependency step: `pnpm add -w` runs on every install of a module that declares dependencies, even when every file is then skipped.
+`pnpm add -w` runs on every install of a module that declares dependencies, even when every file is then skipped.
 
 ## `install` never edits your app module
 
-This is deliberate and consistent across every official module. Every module that needs wiring ends its output with a numbered list telling you what to add, and where:
+A module that ships a contract (`<name>.hery.ts`) is wired through `hery.config.ts`, and `src/app.module.ts` stays yours. A module that needs options takes them there, as `['@heryjs/<name>', options]`, and `HeryModule.forRoot` refuses to boot on a module nobody installed, on options its schema rejects, or on a required module that is not declared.
 
-```
-Next steps:
-  1. Import StorageModule into src/app.module.ts
-  2. Inject StorageService anywhere and call .upload()/.signedUrl()/.remove()
-  3. Declare the driver in hery.config.ts under storage.drivers
-```
-
-`src/app.module.ts` is the single composition point between the kernel and the optional layer, and it is yours. A tool that rewrote it would be a tool you could no longer freely edit — and the whole premise here is that you can.
-
-A driver package needs **two** imports there, not one: the module it extends and the driver's own `@Global()` module, because the driver binds its token from outside the registry's import graph. Installing `mail-resend` and forgetting `ResendMailModule` is a boot that stops with a missing-driver message naming the install command.
-
-Two modules wire into a _resource_ module rather than the app module, because they are per-resource by nature: `live` (a gateway) and `stream` (a controller) both go into `src/functional/<name>/<name>.module.ts`.
+Two modules also wire into a _resource_ module, because they are per-resource by nature: `live` (a gateway) and `stream` (a controller) both go into `src/functional/<name>/<name>.module.ts`.
 
 ## Schema and environment
 
-`mail`, `webhooks` and `impersonation` are the three that touch `prisma/schema/` — `mail` and `webhooks` each append their own new models (`MailLog`, and `WebhookEndpoint`/`WebhookEvent`), `impersonation` adds fields to the existing `User` and `Session` models instead, since it needs columns on a model it does not own. All three leave you one migration behind, which is why their next steps start with `pnpm hery migrate --name add_mail_log`, `add_webhooks` or `add_impersonation`. `hery install` never runs Prisma itself.
+A module that owns models writes them to `prisma/schema/<module>.prisma` — `mail`, `webhooks`, `billing`, `oauth`, `scim`, `sso`, `sms`, `push`, `notifier`, `two-factor`. `impersonation`, `notifier`, `push` and `two-factor` also add fields to kernel models they do not own. Each leaves you one migration behind, so run `pnpm hery migrate` afterwards: `hery install` never runs Prisma itself.
 
 **No module writes to `.env`.** Every variable a module needs has a working development default, so a fresh install runs with no configuration at all. It is still validated: a module is opt-in, so `technical/config/env.ts` cannot declare variables for a module that may not be installed, and each module declares a schema of its own instead — `storage.env.ts`, `stream.env.ts`, one per module that has configuration — parsed through `technical/config/module-env.ts` when the module is imported. A misspelled `STORAGE_DRIVR` is refused at boot with the module's name on it, rather than silently becoming `local`.
 
