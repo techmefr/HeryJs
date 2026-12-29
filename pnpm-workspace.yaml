@@ -23,6 +23,8 @@ allowBuilds:
 minimumReleaseAge: 1440
 
 overrides:
+  'hono@<4.13.26': ^4.13.26
+  'svgo>css-select': ^7.0.0
   'mysql2@<3.25.0': ^3.25.0
   'css-what@<8.1.0': ^8.1.0
   "@swc/cli>minimatch": "^11.0.10"
